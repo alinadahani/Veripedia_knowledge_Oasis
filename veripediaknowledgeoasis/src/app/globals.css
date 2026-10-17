@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  /* Oasis palette — ported from reference/veripedia_prototype.html (theme: oasis) */
+  --oasis-bg: #f1ece2;
+  --oasis-surf: #fbf9f4;
+  --oasis-surf2: #ffffff;
+  --oasis-ink: #23201a;
+  --oasis-ink2: #5e574b;
+  --oasis-ink3: #938b7c;
+  --oasis-line: rgba(35, 32, 26, 0.1);
+  --oasis-line2: rgba(35, 32, 26, 0.06);
+  --oasis-acc: #c2613c;
+  --oasis-acc-soft: rgba(194, 97, 60, 0.12);
+  --oasis-acc-line: rgba(194, 97, 60, 0.32);
+  --oasis-orb-end: #9c4a2c;
+}
+
+@theme inline {
+  --color-oasis-bg: var(--oasis-bg);
+  --color-oasis-surf: var(--oasis-surf);
+  --color-oasis-surf2: var(--oasis-surf2);
+  --color-oasis-ink: var(--oasis-ink);
+  --color-oasis-ink2: var(--oasis-ink2);
+  --color-oasis-ink3: var(--oasis-ink3);
+  --color-oasis-line: var(--oasis-line);
+  --color-oasis-line2: var(--oasis-line2);
+  --color-oasis-acc: var(--oasis-acc);
+  --color-oasis-acc-soft: var(--oasis-acc-soft);
+  --color-oasis-acc-line: var(--oasis-acc-line);
+  --color-oasis-orb-end: var(--oasis-orb-end);
+
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --font-serif: var(--font-serif), Georgia, serif;
+}
+
+body {
+  font-family: var(--font-sans);
+}
