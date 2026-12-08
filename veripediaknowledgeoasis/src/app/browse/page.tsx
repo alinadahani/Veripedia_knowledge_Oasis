@@ -14,7 +14,7 @@ export default function BrowsePage() {
 
   return (
     <div className="min-h-screen w-full bg-oasis-bg text-oasis-ink">
-      <header className="flex items-center gap-6 px-10 py-[22px] border-b border-oasis-line2">
+      <header className="flex items-center gap-6 px-5 sm:px-10 py-[22px] border-b border-oasis-line2">
         <div className="flex items-center gap-2.5">
           <BrandMark />
           <BrandName />
@@ -23,8 +23,8 @@ export default function BrowsePage() {
           {total} questions · 5 stages
         </div>
       </header>
-      <main className="max-w-[880px] mx-auto px-10 py-12">
-        <h1 className="font-serif font-semibold text-[33px] leading-[1.18] tracking-[-0.01em] text-oasis-ink mb-2">
+      <main className="max-w-[880px] mx-auto px-5 sm:px-10 py-8 sm:py-12">
+        <h1 className="font-serif font-semibold text-[28px] sm:text-[33px] leading-[1.18] tracking-[-0.01em] text-oasis-ink mb-2">
           Browse the Knowledge Oasis
         </h1>
         <p className="text-[15px] text-oasis-ink2 mb-8 max-w-[560px]">
