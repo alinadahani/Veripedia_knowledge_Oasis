@@ -64,18 +64,38 @@ never sent to the browser.
   as real product surface. Only the "oasis" (light) theme is implemented.
 - **Console rail (left rail on `/oasis/[id]`)** keeps the prototype's
   collapse/expand chrome, but only shows fields grounded in real data
-  (current question, source count, stage, key metric) — the prototype's fake
+  (current question, sources cited, stage, key metric). The prototype's fake
   "Working with you" collaborators and non-functional settings toggles were
   dropped rather than faked.
+- **Small screens:** the console rail and concierge panel only appear at
+  1024px and wider; below that the article takes the full width.
 
 ## Development
 
+Requires Node.js 20.9 or newer.
+
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build; also statically generates all 50 /oasis/[id] pages
+npm run dev        # http://localhost:3000
+npm run build      # static export to ./out; also validates data/faq.json
 npm run lint
+npm test           # unit tests (Vitest): data validation, search, citations
+npm run test:e2e   # browser smoke tests (Playwright) against ./out, desktop + phone width
 ```
+
+Before the first `npm run test:e2e`, run `npx playwright install chromium` once.
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, unit tests, build, audit
+and the smoke tests on every push, and attaches the built `out/` folder as a
+downloadable artifact.
+
+## Citations
+
+The `[n]` markers in `indepth_answer` are ids from the upstream project's global
+bibliography, not positions in each question's `sources` list, so they are
+hidden on the page; each answer shows its listed sources instead. 16 questions
+have markers and sources that don't line up — see
+[`data/CITATION_REVIEW.md`](data/CITATION_REVIEW.md). A unit test fails if any
+new question develops a mismatch.
 
 ## Structure
 

@@ -1,4 +1,5 @@
 import raw from "@data/faq.json";
+import { validateFaqData } from "./validateFaq";
 
 export interface Source {
   title: string;
@@ -28,25 +29,14 @@ export interface FaqData {
   stages: Stage[];
 }
 
-export interface QuestionWithStage extends Question {
-  stageId: number;
-  stageName: string;
-}
-
-const data = raw as FaqData;
+const data: FaqData = validateFaqData(raw);
 
 export function getStages(): Stage[] {
   return data.stages;
 }
 
-export function getStageById(stageId: number): Stage | undefined {
-  return data.stages.find((s) => s.id === stageId);
-}
-
-export function getAllQuestions(): QuestionWithStage[] {
-  return data.stages.flatMap((stage) =>
-    stage.questions.map((q) => ({ ...q, stageId: stage.id, stageName: stage.name }))
-  );
+export function getAllQuestions(): Question[] {
+  return data.stages.flatMap((stage) => stage.questions);
 }
 
 export function getAllQuestionIds(): string[] {
@@ -61,17 +51,6 @@ export function getQuestionById(
     if (question) return { question, stage };
   }
   return null;
-}
-
-export function searchQuestions(keyword: string): QuestionWithStage[] {
-  const kw = keyword.trim().toLowerCase();
-  if (!kw) return getAllQuestions();
-  return getAllQuestions().filter((q) =>
-    [q.question, q.quick_answer, q.indepth_answer, q.stageName]
-      .join(" ")
-      .toLowerCase()
-      .includes(kw)
-  );
 }
 
 export function getTotalQuestionCount(): number {
