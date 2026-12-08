@@ -39,20 +39,25 @@ export default async function OasisQuestionPage({
   const { question, stage } = result;
 
   return (
-    <div className="h-screen w-full flex flex-col bg-oasis-bg text-oasis-ink overflow-hidden">
+    <div className="min-h-screen lg:h-screen w-full flex flex-col bg-oasis-bg text-oasis-ink lg:overflow-hidden">
       <OasisTopBar stagePath={`Stage ${stage.id} · ${stage.name}`} />
-      <div className="flex-1 flex min-h-0">
-        <ConsoleRail
-          questionText={question.question}
-          stageName={stage.name}
-          sourceCount={question.sources.length}
-          keyMetric={stage.key_metric}
-        />
-        <div className="flex-1 overflow-y-auto px-8 py-6 pb-20">
+      <div className="flex-1 flex lg:min-h-0">
+        {/* Rail and concierge only fit beside the article on wide screens. */}
+        <div className="hidden lg:flex">
+          <ConsoleRail
+            questionText={question.question}
+            stageName={stage.name}
+            sourceCount={question.sources.length}
+            keyMetric={stage.key_metric}
+          />
+        </div>
+        <div className="flex-1 min-w-0 lg:overflow-y-auto px-4 sm:px-8 py-6 pb-20">
           <FlowCard />
           <QuestionView question={question} stage={stage} />
         </div>
-        <ConciergePanel variant="oasis" />
+        <div className="hidden lg:flex">
+          <ConciergePanel variant="oasis" />
+        </div>
       </div>
     </div>
   );

@@ -28,7 +28,7 @@ export function ConsoleRail({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          title="Current task"
+          title="This question"
           className="w-11 h-11 mx-auto my-1 rounded-[10px] flex items-center justify-center text-oasis-ink2 text-[17px] cursor-pointer"
         >
           ◎
@@ -36,7 +36,7 @@ export function ConsoleRail({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          title="Performance"
+          title="At a glance"
           className="w-11 h-11 mx-auto my-1 rounded-[10px] flex items-center justify-center text-oasis-ink2 text-[17px] cursor-pointer"
         >
           ▦
@@ -62,27 +62,20 @@ export function ConsoleRail({
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         <div className="mb-5">
           <div className="font-semibold text-[10.5px] tracking-[0.09em] text-oasis-ink3 font-mono mb-2.5">
-            CURRENT TASK
+            THIS QUESTION
           </div>
           <div className="bg-oasis-surf2 border border-oasis-line rounded-[10px] p-3">
             <div className="font-medium text-[13px] leading-[1.4] text-oasis-ink font-serif">
               {questionText}
             </div>
-            <div className="h-[5px] rounded-[3px] bg-oasis-line2 mt-2.5 overflow-hidden">
-              <div className="h-full w-full bg-oasis-acc rounded-[3px]" />
-            </div>
-            <div className="flex justify-between font-medium text-[11px] text-oasis-ink3 mt-1.5">
-              <span>Present</span>
-              <span>100%</span>
-            </div>
           </div>
         </div>
         <div className="mb-5">
           <div className="font-semibold text-[10.5px] tracking-[0.09em] text-oasis-ink3 font-mono mb-2.5">
-            PERFORMANCE
+            AT A GLANCE
           </div>
           <div className="flex items-center justify-between mb-2.5">
-            <span className="text-[12.5px] text-oasis-ink2">Sources reviewed</span>
+            <span className="text-[12.5px] text-oasis-ink2">Sources cited</span>
             <span className="font-semibold text-[12.5px] text-oasis-ink">{sourceCount}</span>
           </div>
           <div className="flex items-center justify-between mb-2.5">
