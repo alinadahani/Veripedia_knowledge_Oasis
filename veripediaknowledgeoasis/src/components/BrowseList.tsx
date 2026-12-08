@@ -3,25 +3,12 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Stage } from "@/lib/faq";
+import { filterStages } from "@/lib/search";
 
 export function BrowseList({ stages }: { stages: Stage[] }) {
   const [query, setQuery] = useState("");
 
-  const filteredStages = useMemo(() => {
-    const kw = query.trim().toLowerCase();
-    if (!kw) return stages;
-    return stages
-      .map((stage) => ({
-        ...stage,
-        questions: stage.questions.filter((q) =>
-          [q.question, q.quick_answer, q.indepth_answer]
-            .join(" ")
-            .toLowerCase()
-            .includes(kw)
-        ),
-      }))
-      .filter((stage) => stage.questions.length > 0);
-  }, [stages, query]);
+  const filteredStages = useMemo(() => filterStages(stages, query), [stages, query]);
 
   const totalShown = filteredStages.reduce((sum, s) => sum + s.questions.length, 0);
 
