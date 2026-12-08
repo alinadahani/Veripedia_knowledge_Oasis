@@ -7,6 +7,9 @@ import { FlowCard } from "@/components/FlowCard";
 import { QuestionView } from "@/components/QuestionView";
 import { ConciergePanel } from "@/components/ConciergePanel";
 
+// Only the 50 pre-built ids exist; anything else is a 404 (required for static export).
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getAllQuestionIds().map((id) => ({ id }));
 }

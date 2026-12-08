@@ -72,3 +72,23 @@ Colors, fonts (IBM Plex Sans, IBM Plex Mono, Spectral) and spacing are ported
 from the prototype's inline style objects into Tailwind theme tokens in
 `src/app/globals.css` (`--oasis-*` custom properties) and per-component
 Tailwind classes/arbitrary values.
+
+## Deploying to Hostinger (static hosting)
+
+The app is configured as a **static export** (`output: "export"` in
+`next.config.ts`): no Node.js server is needed, so it runs on any Hostinger
+plan, including shared Web Hosting.
+
+1. `npm install && npm run build` — writes the complete site to `out/`.
+2. In hPanel → **Websites → Manage → File Manager**, open `public_html`,
+   delete the default `default.php`/`index.php` placeholder, and upload the
+   **contents** of `out/` (not the folder itself). Zipping `out/`'s contents,
+   uploading the zip and using *Extract* is fastest. Make sure the hidden
+   `.htaccess` file comes along.
+3. hPanel → **Security → SSL**: install the free SSL certificate. The
+   `.htaccess` then forces HTTPS.
+4. Visit `/`, `/browse/` and an `/oasis/q1/` page to verify.
+
+`public/.htaccess` (copied into `out/`) handles the 404 page, the
+`/oasis` → `/browse/` redirect, HTTPS, and asset caching. To redeploy, rebuild
+and re-upload `out/`, overwriting existing files.
