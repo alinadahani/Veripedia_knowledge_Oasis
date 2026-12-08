@@ -1,23 +1,40 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono, Spectral } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
+// Fonts are bundled in ./fonts (Latin subset, SIL Open Font License) instead of
+// next/font/google, so `npm run build` never needs to reach Google's servers.
+const plexSans = localFont({
   variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  display: "swap",
+  src: [
+    { path: "./fonts/IBMPlexSans-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/IBMPlexSans-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/IBMPlexSans-600.woff2", weight: "600", style: "normal" },
+  ],
+  fallback: ["system-ui", "sans-serif"],
 });
 
-const plexMono = IBM_Plex_Mono({
+const plexMono = localFont({
   variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  display: "swap",
+  src: [
+    { path: "./fonts/IBMPlexMono-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/IBMPlexMono-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/IBMPlexMono-600.woff2", weight: "600", style: "normal" },
+  ],
+  fallback: ["ui-monospace", "monospace"],
 });
 
-const spectral = Spectral({
+const spectral = localFont({
   variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  display: "swap",
+  src: [
+    { path: "./fonts/Spectral-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Spectral-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Spectral-600.woff2", weight: "600", style: "normal" },
+  ],
+  fallback: ["Georgia", "serif"],
 });
 
 export const metadata: Metadata = {
