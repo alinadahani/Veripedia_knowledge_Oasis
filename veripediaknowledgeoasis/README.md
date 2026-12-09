@@ -8,8 +8,8 @@ code).
 
 ## What's here
 
-- **`/`** — Landing page: site header/nav, hero, and a concierge panel
-  (visual only — see below).
+- **`/`** — Landing page: site header/nav, hero, and a live concierge panel
+  (see below).
 - **`/browse`** — Index of all 50 FAQ questions grouped by their 5 discovery
   stages, with client-side keyword search.
 - **`/oasis/[id]`** — A Knowledge Oasis question page (`q1`–`q50`): short
@@ -20,12 +20,36 @@ code).
 Real content comes from [`data/faq.json`](data/faq.json) (50 Q&As across 5
 stages — see `data/README.md` for its schema) via `src/lib/faq.ts`.
 
+## Concierge chat
+
+The concierge panel (landing + Oasis pages) is a real streaming chat backed
+by the OpenAI Responses API with the `file_search` tool against a hosted
+vector store containing the FAQ content. The model is instructed to answer
+only from what file search retrieves, and to say so (not guess) when nothing
+relevant is retrieved.
+
+- Server route: `src/app/api/concierge/route.ts` (Node runtime). Takes
+  `{ question: string }`, calls `client.responses.create({ stream: true, ... })`,
+  and streams the output text straight back as `text/plain`.
+- Client: `src/components/ConciergePanel.tsx` reads the streamed response via
+  `res.body.getReader()` and appends chunks into the assistant bubble as they
+  arrive.
+- `MODEL` and the hosted `VECTOR_STORE_ID` are set as constants in
+  `route.ts`; `OPENAI_CONCIERGE_MODEL` env var overrides the model.
+
+### Setup
+
+```bash
+cp .env.local.example .env.local   # then fill in OPENAI_API_KEY
+npm install
+npm run dev
+```
+
+`OPENAI_API_KEY` is only read server-side (`.env.local` is gitignored) and is
+never sent to the browser.
+
 ## What's intentionally not here yet
 
-- **No chatbot / AI calls.** The concierge panel (landing + Oasis pages) is
-  visual-only: a static placeholder message ("coming in Stage 3") and a
-  disabled input bar. No model calls, no streaming, no scripted fake
-  conversation.
 - **No "Key resources" section** (videos/podcasts/decks) from the prototype —
   `faq.json` has no such data, so nothing was fabricated for it. Only "Key
   citations" is populated, from the real `sources` array per question, with
@@ -73,22 +97,11 @@ from the prototype's inline style objects into Tailwind theme tokens in
 `src/app/globals.css` (`--oasis-*` custom properties) and per-component
 Tailwind classes/arbitrary values.
 
-## Deploying to Hostinger (static hosting)
+## Deploying
 
-The app is configured as a **static export** (`output: "export"` in
-`next.config.ts`): no Node.js server is needed, so it runs on any Hostinger
-plan, including shared Web Hosting.
-
-1. `npm install && npm run build` — writes the complete site to `out/`.
-2. In hPanel → **Websites → Manage → File Manager**, open `public_html`,
-   delete the default `default.php`/`index.php` placeholder, and upload the
-   **contents** of `out/` (not the folder itself). Zipping `out/`'s contents,
-   uploading the zip and using *Extract* is fastest. Make sure the hidden
-   `.htaccess` file comes along.
-3. hPanel → **Security → SSL**: install the free SSL certificate. The
-   `.htaccess` then forces HTTPS.
-4. Visit `/`, `/browse/` and an `/oasis/q1/` page to verify.
-
-`public/.htaccess` (copied into `out/`) handles the 404 page, the
-`/oasis` → `/browse/` redirect, HTTPS, and asset caching. To redeploy, rebuild
-and re-upload `out/`, overwriting existing files.
+The concierge's `/api/concierge` route needs a live Node.js server to call
+OpenAI (streaming), so this app **cannot** be deployed as a static export —
+`next build` + `next start` on any Node host (Vercel, a VPS, etc.) works;
+static shared hosting (e.g. Hostinger's plain static hosting) does not,
+since it can't run server routes. Set `OPENAI_API_KEY` as a server
+environment variable on whichever host you use.

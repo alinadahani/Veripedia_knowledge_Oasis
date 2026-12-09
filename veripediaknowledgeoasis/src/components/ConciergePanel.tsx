@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-const PLACEHOLDER_MESSAGE =
-  "Hi — I'm the Concitor Concierge. Live chat launches in Stage 3. For now, browse the Knowledge Oasis to explore all 50 questions.";
+const WELCOME_MESSAGE =
+  "Hi — I'm the Concitor Concierge. Ask me anything from the Knowledge Oasis and I'll answer from the FAQ, with sources.";
+
+type ChatMessage = {
+  role: "user" | "assistant";
+  text: string;
+};
 
 function Orb() {
   return (
@@ -25,7 +30,17 @@ function Orb() {
 function AssistantBubble({ text }: { text: string }) {
   return (
     <div className="flex justify-start mb-2.5">
-      <div className="max-w-[90%] bg-oasis-surf2 text-oasis-ink border border-oasis-line rounded-tl-[3px] rounded-tr-[13px] rounded-br-[13px] rounded-bl-[13px] px-3.5 py-2.5 font-serif text-[14.5px] leading-[1.55] shadow-[0_1px_2px_rgba(40,30,20,.04)]">
+      <div className="max-w-[90%] bg-oasis-surf2 text-oasis-ink border border-oasis-line rounded-tl-[3px] rounded-tr-[13px] rounded-br-[13px] rounded-bl-[13px] px-3.5 py-2.5 font-serif text-[14.5px] leading-[1.55] shadow-[0_1px_2px_rgba(40,30,20,.04)] whitespace-pre-wrap">
+        {text}
+      </div>
+    </div>
+  );
+}
+
+function UserBubble({ text }: { text: string }) {
+  return (
+    <div className="flex justify-end mb-2.5">
+      <div className="max-w-[90%] bg-oasis-acc text-white rounded-tl-[13px] rounded-tr-[3px] rounded-br-[13px] rounded-bl-[13px] px-3.5 py-2.5 text-[14.5px] leading-[1.55] whitespace-pre-wrap">
         {text}
       </div>
     </div>
@@ -34,10 +49,91 @@ function AssistantBubble({ text }: { text: string }) {
 
 export function ConciergePanel({ variant }: { variant: "landing" | "oasis" }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    { role: "assistant", text: WELCOME_MESSAGE },
+  ]);
+  const [draft, setDraft] = useState("");
+  const [streaming, setStreaming] = useState(false);
+  const threadRef = useRef<HTMLDivElement>(null);
+
   const isOasis = variant === "oasis";
   const width = isOasis ? "w-[382px]" : "w-[404px]";
   const name = isOasis ? "Concierge" : "Concitor Concierge";
-  const status = isOasis ? "Listening · text or voice" : "Online · Veripedia";
+  const status = streaming
+    ? "Thinking…"
+    : isOasis
+      ? "Listening · text or voice"
+      : "Online · Veripedia";
+
+  function scrollToBottom() {
+    requestAnimationFrame(() => {
+      const el = threadRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    });
+  }
+
+  async function send() {
+    const question = draft.trim();
+    if (!question || streaming) return;
+
+    setDraft("");
+    setMessages((prev) => [...prev, { role: "user", text: question }, { role: "assistant", text: "" }]);
+    setStreaming(true);
+    scrollToBottom();
+
+    try {
+      const res = await fetch("/api/concierge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+
+      if (!res.ok || !res.body) {
+        const errText = await res.text().catch(() => "The concierge is unavailable right now.");
+        setMessages((prev) => {
+          const next = [...prev];
+          next[next.length - 1] = { role: "assistant", text: errText };
+          return next;
+        });
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        setMessages((prev) => {
+          const next = [...prev];
+          const last = next[next.length - 1];
+          next[next.length - 1] = { ...last, text: last.text + chunk };
+          return next;
+        });
+        scrollToBottom();
+      }
+    } catch {
+      setMessages((prev) => {
+        const next = [...prev];
+        next[next.length - 1] = {
+          role: "assistant",
+          text: "Something went wrong reaching the concierge. Please try again.",
+        };
+        return next;
+      });
+    } finally {
+      setStreaming(false);
+      scrollToBottom();
+    }
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      send();
+    }
+  }
 
   if (isOasis && collapsed) {
     return (
@@ -83,8 +179,14 @@ export function ConciergePanel({ variant }: { variant: "landing" | "oasis" }) {
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-5">
-        <AssistantBubble text={PLACEHOLDER_MESSAGE} />
+      <div ref={threadRef} className="flex-1 overflow-y-auto p-5">
+        {messages.map((m, i) =>
+          m.role === "assistant" ? (
+            <AssistantBubble key={i} text={m.text || "…"} />
+          ) : (
+            <UserBubble key={i} text={m.text} />
+          ),
+        )}
       </div>
 
       <div className="flex items-center gap-2 px-4.5 py-3.5 border-t border-oasis-line2">
@@ -97,13 +199,21 @@ export function ConciergePanel({ variant }: { variant: "landing" | "oasis" }) {
           </svg>
         </div>
         <input
-          disabled
-          placeholder="Concierge chat coming in Stage 3"
-          className="flex-1 border-none outline-none bg-transparent text-[14px] text-oasis-ink3 placeholder:text-oasis-ink3 cursor-not-allowed"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={streaming}
+          placeholder="Ask the concierge…"
+          className="flex-1 border-none outline-none bg-transparent text-[14px] text-oasis-ink placeholder:text-oasis-ink3 disabled:cursor-not-allowed"
         />
-        <div className="w-9 h-9 rounded-[10px] bg-oasis-acc text-white flex items-center justify-center font-semibold text-[17px] shrink-0 opacity-50 cursor-not-allowed">
+        <button
+          type="button"
+          onClick={send}
+          disabled={streaming || !draft.trim()}
+          className="w-9 h-9 rounded-[10px] bg-oasis-acc text-white flex items-center justify-center font-semibold text-[17px] shrink-0 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        >
           ↑
-        </div>
+        </button>
       </div>
     </aside>
   );
