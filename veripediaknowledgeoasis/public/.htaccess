@@ -1,18 +1,22 @@
-# Apache / LiteSpeed config for the static export (Hostinger shared hosting).
+# Apache / LiteSpeed config for Veripedia, served from the `vko` folder of
+# concitor.org (https://concitor.org/vko/). Applies only inside this folder;
+# the main concitor.org site's own .htaccess is not affected.
+# Keep the /vko/ paths below in sync with src/basePath.ts.
 
 Options -Indexes
 DirectoryIndex index.html
-ErrorDocument 404 /404.html
+ErrorDocument 404 /vko/404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteBase /vko/
 
-  # Force HTTPS (enable once the free SSL certificate is active in hPanel)
+  # Force HTTPS
   RewriteCond %{HTTPS} off
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # /oasis -> /browse/
-  RewriteRule ^oasis/?$ /browse/ [L,R=301]
+  # /vko/oasis -> /vko/browse/
+  RewriteRule ^oasis/?$ browse/ [L,R=301]
 </IfModule>
 
 # Long-lived caching for fingerprinted Next.js assets; HTML always revalidates.

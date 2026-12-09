@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Question, Stage } from "@/lib/faq";
+import { stripCitationMarkers } from "@/lib/citations";
 
 function SectionCard({
   title,
@@ -52,7 +53,7 @@ export function QuestionView({ question, stage }: { question: Question; stage: S
       <div className="font-semibold text-[10.5px] tracking-[0.08em] text-oasis-ink3 font-mono mb-2.5">
         JUST-IN-TIME PAGE · {sourceCount} SOURCE{sourceCount === 1 ? "" : "S"}
       </div>
-      <h1 className="font-serif font-semibold text-[33px] leading-[1.18] tracking-[-0.01em] text-oasis-ink m-0 text-balance">
+      <h1 className="font-serif font-semibold text-[26px] sm:text-[33px] leading-[1.18] tracking-[-0.01em] text-oasis-ink m-0 text-balance">
         {question.question}
       </h1>
       <div className="flex flex-wrap gap-2 my-4 mb-[22px]">
@@ -80,13 +81,13 @@ export function QuestionView({ question, stage }: { question: Question; stage: S
         onToggle={() => setFullOpen((v) => !v)}
       >
         <p className="m-0 font-serif text-[14.5px] leading-[1.62] text-oasis-ink2">
-          {question.indepth_answer}
+          {stripCitationMarkers(question.indepth_answer)}
         </p>
       </SectionCard>
 
       <SectionCard
-        title="Key citations"
-        subtitle="Sources behind the synthesis"
+        title="Sources for this answer"
+        subtitle="The published sources this answer draws on"
         open={citeOpen}
         onToggle={() => setCiteOpen((v) => !v)}
       >

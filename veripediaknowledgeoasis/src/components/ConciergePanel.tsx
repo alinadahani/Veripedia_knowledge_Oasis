@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 const PLACEHOLDER_MESSAGE =
-  "Hi — I'm the Concitor Concierge. Live chat launches in Stage 3. For now, browse the Knowledge Oasis to explore all 50 questions.";
+  "Hi — I'm the Concitor Concierge. Live chat isn't available yet. For now, browse the Knowledge Oasis to explore all 50 questions.";
 
 function Orb() {
   return (
@@ -37,7 +37,7 @@ export function ConciergePanel({ variant }: { variant: "landing" | "oasis" }) {
   const isOasis = variant === "oasis";
   const width = isOasis ? "w-[382px]" : "w-[404px]";
   const name = isOasis ? "Concierge" : "Concitor Concierge";
-  const status = isOasis ? "Listening · text or voice" : "Online · Veripedia";
+  const status = "Preview · chat coming soon";
 
   if (isOasis && collapsed) {
     return (
@@ -67,7 +67,7 @@ export function ConciergePanel({ variant }: { variant: "landing" | "oasis" }) {
         <div>
           <div className="font-semibold text-[14.5px] text-oasis-ink">{name}</div>
           <div className="flex items-center gap-1.5 font-medium text-[11.5px] text-oasis-ink3 mt-0.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#3fae6b] inline-block" />
+            <span className="w-1.5 h-1.5 rounded-full bg-oasis-ink3 inline-block" />
             {status}
           </div>
         </div>
@@ -98,7 +98,7 @@ export function ConciergePanel({ variant }: { variant: "landing" | "oasis" }) {
         </div>
         <input
           disabled
-          placeholder="Concierge chat coming in Stage 3"
+          placeholder="Concierge chat coming soon"
           className="flex-1 border-none outline-none bg-transparent text-[14px] text-oasis-ink3 placeholder:text-oasis-ink3 cursor-not-allowed"
         />
         <div className="w-9 h-9 rounded-[10px] bg-oasis-acc text-white flex items-center justify-center font-semibold text-[17px] shrink-0 opacity-50 cursor-not-allowed">
