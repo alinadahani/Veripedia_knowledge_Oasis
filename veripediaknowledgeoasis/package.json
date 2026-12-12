@@ -30,5 +30,8 @@
   },
   "engines": {
     "node": ">=20.9"
+  },
+  "overrides": {
+    "flatted": "^3.6.1"
   }
 }
