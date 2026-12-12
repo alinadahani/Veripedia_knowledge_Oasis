@@ -31,7 +31,7 @@ test("landing page renders and links into the Oasis", async ({ page }) => {
 
 test("browse lists all 50 questions and search filters them", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/browse/");
+  await page.goto("/browse");
   await expectReadableHeading(page);
   const links = page.locator('a[href*="/oasis/q"]');
   await expect(links).toHaveCount(50);
@@ -50,7 +50,7 @@ test("browse lists all 50 questions and search filters them", async ({ page }) =
 
 test("question page shows the answer without raw citation markers", async ({ page }) => {
   const errors = trackErrors(page);
-  await page.goto("/oasis/q7/");
+  await page.goto("/oasis/q7");
   await expectReadableHeading(page);
   await expect(page.getByText("SHORT ANSWER")).toBeVisible();
 
@@ -65,19 +65,21 @@ test("question page shows the answer without raw citation markers", async ({ pag
 });
 
 test("unknown question id returns the 404 page", async ({ page }) => {
-  const res = await page.goto("/oasis/q999/");
+  const res = await page.goto("/oasis/q999");
   expect(res?.status()).toBe(404);
 });
 
-test("/oasis/ forwards to browse", async ({ page }) => {
-  await page.goto("/oasis/");
-  await expect(page).toHaveURL(/\/browse\/$/);
+test("/oasis forwards to browse", async ({ page }) => {
+  await page.goto("/oasis");
+  await expect(page).toHaveURL(/\/browse\/?$/);
 });
 
-test("no status text implies a live agent or chat", async ({ page }) => {
-  await page.goto("/oasis/q1/");
+test("no stale demo chrome remains on the console rail", async ({ page }) => {
+  await page.goto("/oasis/q1");
   const text = await page.locator("body").innerText();
-  for (const phrase of ["Listening", "Online ·", "Sources reviewed", "100%"]) {
+  // These were hardcoded fake "live process" numbers in the original prototype
+  // port; the console rail no longer claims a running task or review tally.
+  for (const phrase of ["Sources reviewed", "100%"]) {
     expect(text).not.toContain(phrase);
   }
 });

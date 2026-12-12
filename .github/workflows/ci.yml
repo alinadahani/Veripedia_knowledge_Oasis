@@ -25,9 +25,3 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: hostinger-site
-          path: veripediaknowledgeoasis/out
-          include-hidden-files: true

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Smoke tests against the static export in ./out (run `npm run build` first).
+// Smoke tests against the real Next.js server (run `npm run build` first;
+// the concierge needs a live server, so this isn't a static export).
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -19,7 +20,7 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 } } },
   ],
   webServer: {
-    command: "node e2e/serve.mjs",
+    command: "npm run start -- -p 4173",
     url: "http://localhost:4173/",
     reuseExistingServer: !process.env.CI,
   },

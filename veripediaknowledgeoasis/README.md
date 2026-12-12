@@ -77,16 +77,15 @@ Requires Node.js 20.9 or newer.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # static export to ./out; also validates data/faq.json
+npm run build      # production build; also validates data/faq.json
 npm run lint
 npm test           # unit tests (Vitest): data validation, search, citations
-npm run test:e2e   # browser smoke tests (Playwright) against ./out, desktop + phone width
+npm run test:e2e   # browser smoke tests (Playwright) against the real server, desktop + phone width
 ```
 
 Before the first `npm run test:e2e`, run `npx playwright install chromium` once.
 GitHub Actions (`.github/workflows/ci.yml`) runs lint, unit tests, build, audit
-and the smoke tests on every push, and attaches the built `out/` folder as a
-downloadable artifact.
+and the smoke tests on every push.
 
 ## Citations
 
