@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BrandMark, BrandName } from "@/components/Brand";
 import { BrowseList } from "@/components/BrowseList";
 import { getStages, getTotalQuestionCount } from "@/lib/faq";
@@ -15,10 +16,10 @@ export default function BrowsePage() {
   return (
     <div className="min-h-screen w-full bg-oasis-bg text-oasis-ink">
       <header className="flex items-center gap-6 px-5 sm:px-10 py-[22px] border-b border-oasis-line2">
-        <div className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5">
           <BrandMark />
           <BrandName />
-        </div>
+        </Link>
         <div className="ml-auto font-medium text-[13.5px] text-oasis-ink2">
           {total} questions · 5 stages
         </div>

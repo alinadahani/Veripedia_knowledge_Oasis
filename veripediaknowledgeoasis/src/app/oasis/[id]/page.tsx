@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getAllQuestionIds, getQuestionById } from "@/lib/faq";
+import { getAdjacentQuestions, getAllQuestionIds, getQuestionById } from "@/lib/faq";
 import { OasisTopBar } from "@/components/OasisTopBar";
 import { ConsoleRail } from "@/components/ConsoleRail";
 import { FlowCard } from "@/components/FlowCard";
 import { QuestionView } from "@/components/QuestionView";
+import { QuestionNav } from "@/components/QuestionNav";
 import { ConciergePanel } from "@/components/ConciergePanel";
 
-// Only the 50 pre-built ids exist; anything else is a 404 (required for static export).
+// Only the 50 pre-built ids exist; anything else is a 404.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -37,6 +38,7 @@ export default async function OasisQuestionPage({
   const result = getQuestionById(id);
   if (!result) notFound();
   const { question, stage } = result;
+  const { prev, next } = getAdjacentQuestions(id);
 
   return (
     <div className="min-h-screen lg:h-screen w-full flex flex-col bg-oasis-bg text-oasis-ink lg:overflow-hidden">
@@ -54,6 +56,7 @@ export default async function OasisQuestionPage({
         <div className="flex-1 min-w-0 lg:overflow-y-auto px-4 sm:px-8 py-6 pb-20">
           <FlowCard />
           <QuestionView question={question} stage={stage} />
+          <QuestionNav prev={prev} next={next} />
         </div>
         <div className="hidden lg:flex">
           <ConciergePanel variant="oasis" />

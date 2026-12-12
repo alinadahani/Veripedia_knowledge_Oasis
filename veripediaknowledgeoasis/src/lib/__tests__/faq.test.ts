@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getAdjacentQuestions,
   getAllQuestionIds,
   getAllQuestions,
   getQuestionById,
@@ -30,5 +31,25 @@ describe("faq data access", () => {
     expect(getQuestionById("q51")).toBeNull();
     expect(getQuestionById("")).toBeNull();
     expect(getQuestionById("Q1")).toBeNull();
+  });
+
+  it("finds the question before/after a given id in stage order", () => {
+    const middle = getAdjacentQuestions("q11");
+    expect(middle.prev?.id).toBe("q10");
+    expect(middle.next?.id).toBe("q12");
+  });
+
+  it("has no previous question at the very first id, no next at the very last", () => {
+    const first = getAdjacentQuestions(getAllQuestionIds()[0]);
+    expect(first.prev).toBeNull();
+    expect(first.next).not.toBeNull();
+
+    const last = getAdjacentQuestions(getAllQuestionIds().at(-1)!);
+    expect(last.next).toBeNull();
+    expect(last.prev).not.toBeNull();
+  });
+
+  it("returns no neighbors for an unknown id", () => {
+    expect(getAdjacentQuestions("q999")).toEqual({ prev: null, next: null });
   });
 });

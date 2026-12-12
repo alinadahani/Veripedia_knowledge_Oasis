@@ -56,3 +56,25 @@ export function getQuestionById(
 export function getTotalQuestionCount(): number {
   return data.stages.reduce((sum, s) => sum + s.questions.length, 0);
 }
+
+export interface AdjacentQuestion {
+  id: string;
+  question: string;
+  stageId: number;
+}
+
+/** The question immediately before/after `id` in stage order (null at either end). */
+export function getAdjacentQuestions(id: string): {
+  prev: AdjacentQuestion | null;
+  next: AdjacentQuestion | null;
+} {
+  const all = data.stages.flatMap((stage) =>
+    stage.questions.map((q) => ({ id: q.id, question: q.question, stageId: stage.id }))
+  );
+  const index = all.findIndex((q) => q.id === id);
+  if (index === -1) return { prev: null, next: null };
+  return {
+    prev: index > 0 ? all[index - 1] : null,
+    next: index < all.length - 1 ? all[index + 1] : null,
+  };
+}
