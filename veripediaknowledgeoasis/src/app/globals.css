@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  /* Oasis palette — ported from reference/veripedia_prototype.html (theme: oasis) */
-  --oasis-bg: #f1ece2;
-  --oasis-surf: #fbf9f4;
+  /* Oasis palette — brand colors taken from concitor.org's own CSS custom
+     properties (--paper/--ink/--orange/etc.), not the earlier prototype port. */
+  --oasis-bg: #fbf2e7;
+  --oasis-surf: #fbf8f4;
   --oasis-surf2: #ffffff;
-  --oasis-ink: #23201a;
-  --oasis-ink2: #5e574b;
-  --oasis-ink3: #938b7c;
-  --oasis-line: rgba(35, 32, 26, 0.1);
-  --oasis-line2: rgba(35, 32, 26, 0.06);
-  --oasis-acc: #c2613c;
-  --oasis-acc-soft: rgba(194, 97, 60, 0.12);
-  --oasis-acc-line: rgba(194, 97, 60, 0.32);
-  --oasis-orb-end: #9c4a2c;
+  --oasis-ink: #211a14;
+  --oasis-ink2: #4c4138;
+  --oasis-ink3: #766b60;
+  --oasis-line: #ebe0d3;
+  --oasis-line2: rgba(33, 26, 20, 0.06);
+  --oasis-acc: #c2611e;
+  --oasis-acc-soft: #f6e7d6;
+  --oasis-acc-line: rgba(194, 97, 30, 0.32);
+  --oasis-orb-end: #9e4d14;
 }
 
 @theme inline {

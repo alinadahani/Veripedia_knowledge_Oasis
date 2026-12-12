@@ -1,23 +1,28 @@
+import Image from "next/image";
 import Link from "next/link";
 
+// Natural size of /public/concitor-logo.png is 510x174 (ratio ~2.931:1).
+const LOGO_RATIO = 510 / 174;
+
 export function BrandMark({ size = "md" }: { size?: "sm" | "md" }) {
-  const dims = size === "sm" ? "w-[26px] h-[26px] text-[14px]" : "w-[30px] h-[30px] text-[16px]";
+  const height = size === "sm" ? 22 : 30;
   return (
-    <div
-      className={`${dims} rounded-[8px] bg-oasis-acc text-white flex items-center justify-center font-serif font-semibold shrink-0`}
-    >
-      C
-    </div>
+    <Image
+      src="/concitor-logo.png"
+      alt="Concitor"
+      width={Math.round(height * LOGO_RATIO)}
+      height={height}
+      style={{ height, width: "auto" }}
+      className="rounded-[6px] shrink-0"
+      priority
+    />
   );
 }
 
 export function BrandName() {
   return (
-    <Link href="/" className="flex items-baseline gap-1.5 font-semibold text-[17px] tracking-[-0.01em] text-oasis-ink">
-      Concitor
-      <span className="font-mono font-medium text-[9px] tracking-[0.12em] text-oasis-ink3 border border-oasis-line px-[4px] py-[1px] rounded">
-        TCG
-      </span>
+    <Link href="/" className="flex items-baseline gap-1.5 font-semibold text-[14px] tracking-[-0.01em] text-oasis-ink3">
+      Knowledge Oasis
     </Link>
   );
 }

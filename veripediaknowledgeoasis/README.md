@@ -111,10 +111,14 @@ data/faq.json                # source content (5 stages × 10 questions)
 reference/veripedia_prototype.html  # original design prototype (reference only)
 ```
 
-Colors, fonts (IBM Plex Sans, IBM Plex Mono, Spectral) and spacing are ported
-from the prototype's inline style objects into Tailwind theme tokens in
+Fonts (IBM Plex Sans, IBM Plex Mono, Spectral) and spacing are ported from the
+prototype's inline style objects into Tailwind theme tokens in
 `src/app/globals.css` (`--oasis-*` custom properties) and per-component
-Tailwind classes/arbitrary values.
+Tailwind classes/arbitrary values. Colors are not from the prototype — the
+`--oasis-*` color tokens are the actual Concitor brand palette, copied from
+concitor.org's own CSS custom properties (`--paper`, `--ink`, `--orange`,
+etc.), and `public/concitor-logo.png` is the real Concitor logo, both used
+in `src/components/Brand.tsx`.
 
 ## Deploying
 
