@@ -3,11 +3,20 @@ import raw from "@data/faq.json";
 import { validateFaqData } from "@/lib/validateFaq";
 
 const source = { title: "T", publisher: "P", date: "2026", url: "https://example.com/a" };
-const question = { id: "q1", question: "Q?", quick_answer: "A.", indepth_answer: "Long.", sources: [source] };
+const prosCons = { pros: ["Pro."], cons: ["Con."] };
+const question = {
+  id: "q1",
+  question: "Q?",
+  quick_answer: "A.",
+  indepth_answer: "Long.",
+  pros_cons: prosCons,
+  sources: [source],
+};
 const stage = { id: 1, name: "S", mindset: "M", executive_role: "R", key_metric: "K", questions: [question] };
 const withStage = (patch: object) => ({ stages: [{ ...stage, ...patch }] });
 const withQuestion = (patch: object) => withStage({ questions: [{ ...question, ...patch }] });
 const withSource = (patch: object) => withQuestion({ sources: [{ ...source, ...patch }] });
+const withProsCons = (patch: object) => withQuestion({ pros_cons: { ...prosCons, ...patch } });
 
 describe("validateFaqData", () => {
   it("accepts the real data/faq.json", () => {
@@ -34,6 +43,24 @@ describe("validateFaqData", () => {
 
   it("rejects a question with no sources", () => {
     expect(() => validateFaqData(withQuestion({ sources: [] }))).toThrow(/at least one source/);
+  });
+
+  it("rejects a question missing pros_cons", () => {
+    expect(() => validateFaqData(withQuestion({ pros_cons: undefined }))).toThrow(
+      "stages[0].questions[0].pros_cons: not an object"
+    );
+  });
+
+  it.each(["pros", "cons"] as const)("rejects an empty pros_cons.%s list", (key) => {
+    expect(() => validateFaqData(withProsCons({ [key]: [] }))).toThrow(
+      `stages[0].questions[0].pros_cons.${key}: expected a non-empty array`
+    );
+  });
+
+  it("rejects a blank entry inside pros_cons.pros", () => {
+    expect(() => validateFaqData(withProsCons({ pros: ["  "] }))).toThrow(
+      "stages[0].questions[0].pros_cons.pros[0]: missing or empty"
+    );
   });
 
   it.each(["javascript:alert(1)", "http://example.com", "example.com", "https://bad url"])(

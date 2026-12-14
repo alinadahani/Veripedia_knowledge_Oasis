@@ -43,8 +43,41 @@ function SectionCard({
   );
 }
 
+function ProsConsList({
+  label,
+  items,
+  glyph,
+  chipClass,
+}: {
+  label: string;
+  items: string[];
+  glyph: string;
+  chipClass: string;
+}) {
+  return (
+    <div className="flex-1 min-w-0">
+      <div className="font-semibold text-[11px] tracking-[0.08em] text-oasis-ink3 font-mono mb-2.5">
+        {label}
+      </div>
+      <div className="flex flex-col gap-3">
+        {items.map((item, i) => (
+          <div key={i} className="flex gap-3">
+            <div
+              className={`w-[22px] h-[22px] rounded-md flex items-center justify-center font-semibold text-[12px] shrink-0 ${chipClass}`}
+            >
+              {glyph}
+            </div>
+            <p className="m-0 text-[13.5px] leading-[1.5] text-oasis-ink2">{item}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function QuestionView({ question, stage }: { question: Question; stage: Stage }) {
   const [fullOpen, setFullOpen] = useState(true);
+  const [prosConsOpen, setProsConsOpen] = useState(true);
   const [citeOpen, setCiteOpen] = useState(false);
   const sourceCount = question.sources.length;
 
@@ -83,6 +116,28 @@ export function QuestionView({ question, stage }: { question: Question; stage: S
         <p className="m-0 font-serif text-[14.5px] leading-[1.62] text-oasis-ink2">
           {stripCitationMarkers(question.indepth_answer)}
         </p>
+      </SectionCard>
+
+      <SectionCard
+        title="Pros & cons"
+        subtitle="Where this helps, and where to be careful"
+        open={prosConsOpen}
+        onToggle={() => setProsConsOpen((v) => !v)}
+      >
+        <div className="flex flex-col sm:flex-row gap-5">
+          <ProsConsList
+            label="PROS"
+            items={question.pros_cons.pros}
+            glyph="+"
+            chipClass="bg-oasis-acc-soft text-oasis-acc"
+          />
+          <ProsConsList
+            label="CONS"
+            items={question.pros_cons.cons}
+            glyph="–"
+            chipClass="bg-oasis-line2 text-oasis-ink2"
+          />
+        </div>
       </SectionCard>
 
       <SectionCard

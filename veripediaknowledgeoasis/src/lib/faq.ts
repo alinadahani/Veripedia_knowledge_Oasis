@@ -8,11 +8,17 @@ export interface Source {
   url: string;
 }
 
+export interface ProsCons {
+  pros: string[];
+  cons: string[];
+}
+
 export interface Question {
   id: string;
   question: string;
   quick_answer: string;
   indepth_answer: string;
+  pros_cons: ProsCons;
   sources: Source[];
 }
 

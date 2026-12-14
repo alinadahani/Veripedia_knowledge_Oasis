@@ -8,6 +8,7 @@ const q: Question = {
   question: "How do LPs assess AI readiness?",
   quick_answer: "Through KPIs.",
   indepth_answer: "They look for EBITDA impact.[12][^3]",
+  pros_cons: { pros: ["Pro."], cons: ["Con."] },
   sources: [],
 };
 

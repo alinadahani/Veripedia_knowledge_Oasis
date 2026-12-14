@@ -36,6 +36,22 @@ export function validateFaqData(raw: unknown): FaqData {
         if (seenIds.has(q.id)) errors.push(`${qat}.id: duplicate id "${q.id}"`);
         seenIds.add(q.id);
       }
+      if (!isObj(q.pros_cons)) {
+        errors.push(`${qat}.pros_cons: not an object`);
+      } else {
+        for (const k of ["pros", "cons"] as const) {
+          const list = q.pros_cons[k];
+          if (!Array.isArray(list) || list.length === 0) {
+            errors.push(`${qat}.pros_cons.${k}: expected a non-empty array`);
+          } else {
+            list.forEach((item: unknown, ii) => {
+              if (!nonEmpty(item)) {
+                errors.push(`${qat}.pros_cons.${k}[${ii}]: missing or empty`);
+              }
+            });
+          }
+        }
+      }
       if (!Array.isArray(q.sources) || q.sources.length === 0) {
         return void errors.push(`${qat}.sources: expected at least one source`);
       }

@@ -14,6 +14,7 @@ const mk = (id: string, answer: string, urls: string[]): Question => ({
   question: "?",
   quick_answer: ".",
   indepth_answer: answer,
+  pros_cons: { pros: ["Pro."], cons: ["Con."] },
   sources: urls.map(src),
 });
 

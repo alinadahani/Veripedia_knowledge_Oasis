@@ -52,4 +52,14 @@ describe("faq data access", () => {
   it("returns no neighbors for an unknown id", () => {
     expect(getAdjacentQuestions("q999")).toEqual({ prev: null, next: null });
   });
+
+  it("gives every question at least one pro and one con", () => {
+    for (const q of getAllQuestions()) {
+      expect(q.pros_cons.pros.length).toBeGreaterThan(0);
+      expect(q.pros_cons.cons.length).toBeGreaterThan(0);
+      for (const item of [...q.pros_cons.pros, ...q.pros_cons.cons]) {
+        expect(item.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
 });
