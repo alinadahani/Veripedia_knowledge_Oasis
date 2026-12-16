@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { useConcierge, type ChatMessage } from "@/components/ConciergeContext";
 import { CurationDot } from "@/components/CurationDot";
 import { addToQueue } from "@/lib/curation";
@@ -20,6 +21,7 @@ function navigate(router: ReturnType<typeof useRouter>, href: string) {
 }
 
 function Orb() {
+  const reduceMotion = useReducedMotion();
   return (
     <div
       className="w-[38px] h-[38px] rounded-full flex items-center justify-center shrink-0"
@@ -28,9 +30,11 @@ function Orb() {
         boxShadow: "0 0 0 3px var(--oasis-acc-soft)",
       }}
     >
-      <div
+      <motion.div
         className="w-[11px] h-[11px] rounded-full"
         style={{ background: "rgba(255,255,255,.92)", boxShadow: "0 0 10px rgba(255,255,255,.6)" }}
+        animate={reduceMotion ? undefined : { scale: [1, 1.18, 1] }}
+        transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
       />
     </div>
   );
@@ -38,7 +42,12 @@ function Orb() {
 
 function AssistantBubble({ text, curationStatus }: { text: string; curationStatus?: ChatMessage["curationStatus"] }) {
   return (
-    <div className="flex flex-col items-start mb-2.5">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      className="flex flex-col items-start mb-2.5"
+    >
       <div className="max-w-[90%] bg-oasis-surf2 text-oasis-ink border border-oasis-line rounded-tl-[3px] rounded-tr-[13px] rounded-br-[13px] rounded-bl-[13px] px-3.5 py-2.5 font-serif text-[14.5px] leading-[1.55] shadow-[0_1px_2px_rgba(40,30,20,.04)] whitespace-pre-wrap">
         {text}
       </div>
@@ -47,17 +56,22 @@ function AssistantBubble({ text, curationStatus }: { text: string; curationStatu
           <CurationDot status={curationStatus} />
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }
 
 function UserBubble({ text }: { text: string }) {
   return (
-    <div className="flex justify-end mb-2.5">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      className="flex justify-end mb-2.5"
+    >
       <div className="max-w-[90%] bg-oasis-acc text-white rounded-tl-[13px] rounded-tr-[3px] rounded-br-[13px] rounded-bl-[13px] px-3.5 py-2.5 text-[14.5px] leading-[1.55] whitespace-pre-wrap">
         {text}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -273,14 +287,16 @@ export function ConciergePanel({
           placeholder="Ask the concierge…"
           className="flex-1 border-none outline-none bg-transparent text-[14px] text-oasis-ink placeholder:text-oasis-ink3 disabled:cursor-not-allowed"
         />
-        <button
+        <motion.button
           type="button"
           onClick={send}
           disabled={streaming || navigating || !draft.trim()}
+          whileHover={draft.trim() ? { scale: 1.06 } : undefined}
+          whileTap={draft.trim() ? { scale: 0.94 } : undefined}
           className="w-9 h-9 rounded-[10px] bg-oasis-acc text-white flex items-center justify-center font-semibold text-[17px] shrink-0 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           ↑
-        </button>
+        </motion.button>
       </div>
     </aside>
   );

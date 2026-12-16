@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { CurationDot } from "@/components/CurationDot";
 
 const STEP_MS = 3200;
@@ -148,13 +149,32 @@ export function PlatformFlowDemo({ restartSignal = 0 }: { restartSignal?: number
           how veripedia handles every question
         </span>
       </div>
-      <div className="p-5 sm:p-6 min-h-[220px] sm:min-h-[200px] flex flex-col justify-center">
-        <div key={index} className="animate-oasis-in">
-          <div className="font-mono font-medium text-[10.5px] tracking-[0.06em] text-oasis-acc uppercase mb-1.5">
-            {step.kicker}
-          </div>
-          <div className="font-semibold text-[14px] text-oasis-ink mb-3.5">{step.title}</div>
-          {step.render()}
+      <div className="p-5 sm:p-6 min-h-[220px] sm:min-h-[200px] flex flex-col justify-center overflow-hidden">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -16 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="font-mono font-medium text-[10.5px] tracking-[0.06em] text-oasis-acc uppercase mb-1.5">
+              {step.kicker}
+            </div>
+            <div className="font-semibold text-[14px] text-oasis-ink mb-3.5">{step.title}</div>
+            {step.render()}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <div className="px-5 sm:px-6 pb-2">
+        <div className="h-[3px] w-full bg-oasis-line2 rounded-full overflow-hidden">
+          <motion.div
+            key={index}
+            className="h-full bg-oasis-acc rounded-full origin-left"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: STEP_MS / 1000, ease: "linear" }}
+          />
         </div>
       </div>
       <div className="flex items-center gap-2 px-5 sm:px-6 pb-4">
