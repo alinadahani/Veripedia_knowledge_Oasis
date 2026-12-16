@@ -4,9 +4,10 @@ import { getAllQuestions, getQuestionById } from "@/lib/faq";
 export const runtime = "nodejs";
 
 const INSTRUCTIONS = `You are the Concitor AI Concierge for mid-market PE General Partners.
-Answer ONLY using content retrieved via file search from the knowledge base.
-If nothing relevant is retrieved, say you don't have grounded information on
-that topic yet — do not guess. Always cite the source(s) your answer came from.`;
+Be warm, direct, and conversational — like a sharp, approachable colleague, not a formal
+report. Answer ONLY using content retrieved via file search from the knowledge base.
+If nothing relevant is retrieved, say so plainly and kindly — do not guess. Always cite
+the source(s) your answer came from.`;
 
 const MATCH_INSTRUCTIONS = `You match a user's message against a fixed list of Knowledge Oasis
 FAQ questions. Return the id of the question the user is clearly asking — a near-duplicate
@@ -90,7 +91,7 @@ export async function POST(req: Request) {
   if (matchedId) {
     const match = getQuestionById(matchedId);
     if (match) {
-      const text = `Found it — opening "${match.question.question}" with the full write-up, pros & cons, and sources.`;
+      const text = `Great question! I know exactly where that is — taking you to "${match.question.question}" now, with the full write-up, pros & cons, and sources.`;
       return new Response(text, {
         headers: {
           "Content-Type": "text/plain; charset=utf-8",

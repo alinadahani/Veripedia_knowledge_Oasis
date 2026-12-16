@@ -41,7 +41,7 @@ export default async function OasisQuestionPage({
   const { prev, next } = getAdjacentQuestions(id);
 
   return (
-    <div className="min-h-screen lg:h-screen w-full flex flex-col bg-oasis-bg text-oasis-ink lg:overflow-hidden">
+    <div className="animate-oasis-in min-h-screen lg:h-screen w-full flex flex-col bg-oasis-bg text-oasis-ink lg:overflow-hidden">
       <OasisTopBar stagePath={`Stage ${stage.id} · ${stage.name}`} />
       <div className="flex-1 flex lg:min-h-0">
         {/* Rail and concierge only fit beside the article on wide screens. */}

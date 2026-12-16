@@ -99,7 +99,7 @@ test("asking the concierge a matched question navigates to its Oasis page, keepi
       status: 200,
       contentType: "text/plain; charset=utf-8",
       headers: { "X-Oasis-Match-Id": "q5" },
-      body: 'Found it — opening "What should I realistically expect in terms of ROI timeline from AI investments at a portco?" with the full write-up, pros & cons, and sources.',
+      body: 'Great question! I know exactly where that is — taking you to "What should I realistically expect in terms of ROI timeline from AI investments at a portco?" now, with the full write-up, pros & cons, and sources.',
     })
   );
 
@@ -112,6 +112,6 @@ test("asking the concierge a matched question navigates to its Oasis page, keepi
   // The conversation (user question + the "found it" reply) survives the
   // navigation even though a fresh ConciergePanel mounts on the new page.
   await expect(page.getByText("what's a realistic AI ROI timeline?")).toBeVisible();
-  await expect(page.getByText(/Found it — opening/)).toBeVisible();
+  await expect(page.getByText(/taking you to/)).toBeVisible();
   expect(errors).toEqual([]);
 });

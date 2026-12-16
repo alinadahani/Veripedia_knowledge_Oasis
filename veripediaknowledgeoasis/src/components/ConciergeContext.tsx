@@ -8,7 +8,7 @@ export type ChatMessage = {
 };
 
 const WELCOME_MESSAGE =
-  "Hi — I'm the Concitor Concierge. Ask me anything from the Knowledge Oasis and I'll answer from the FAQ, with sources.";
+  "Hi there! I'm the Concitor Concierge. Ask me anything about AI in private equity, and I'll find the answer in the Knowledge Oasis for you — sources included.";
 
 interface ConciergeState {
   messages: ChatMessage[];

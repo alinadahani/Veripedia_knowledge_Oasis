@@ -1,8 +1,21 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useConcierge } from "@/components/ConciergeContext";
+
+// Lets the message land, gives the person a moment to read it, then moves on —
+// an instant jump reads as a glitch, not a response to what they just asked.
+const NAVIGATE_PAUSE_MS = 700;
+
+function navigate(router: ReturnType<typeof useRouter>, href: string) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+  if (typeof doc.startViewTransition === "function") {
+    doc.startViewTransition(() => router.push(href));
+  } else {
+    router.push(href);
+  }
+}
 
 function Orb() {
   return (
@@ -61,15 +74,18 @@ export function ConciergePanel({
     setCollapsed,
   } = useConcierge();
   const threadRef = useRef<HTMLDivElement>(null);
+  const [navigating, setNavigating] = useState(false);
 
   const isOasis = variant === "oasis";
   const width = isOasis ? "w-[382px]" : "w-[404px]";
   const name = isOasis ? "Concierge" : "Concitor Concierge";
-  const status = streaming
-    ? "Thinking…"
-    : isOasis
-      ? "Listening · text or voice"
-      : "Online · Veripedia";
+  const status = navigating
+    ? "Opening the full answer…"
+    : streaming
+      ? "Thinking…"
+      : isOasis
+        ? "Listening · text or voice"
+        : "Online · Veripedia";
 
   function scrollToBottom() {
     requestAnimationFrame(() => {
@@ -80,7 +96,7 @@ export function ConciergePanel({
 
   async function send() {
     const question = draft.trim();
-    if (!question || streaming) return;
+    if (!question || streaming || navigating) return;
 
     setDraft("");
     setMessages((prev) => [...prev, { role: "user", text: question }, { role: "assistant", text: "" }]);
@@ -95,19 +111,20 @@ export function ConciergePanel({
       });
 
       if (!res.ok || !res.body) {
-        const errText = await res.text().catch(() => "The concierge is unavailable right now.");
+        const errText = await res.text().catch(() => "");
+        if (errText) console.error("Concierge API error:", res.status, errText);
         setMessages((prev) => {
           const next = [...prev];
-          next[next.length - 1] = { role: "assistant", text: errText };
+          next[next.length - 1] = {
+            role: "assistant",
+            text: "Sorry, I hit a snag answering that — mind trying again in a moment?",
+          };
           return next;
         });
         return;
       }
 
       const matchedId = res.headers.get("X-Oasis-Match-Id");
-      if (matchedId && matchedId !== currentQuestionId) {
-        router.push(`/oasis/${matchedId}`);
-      }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -124,17 +141,27 @@ export function ConciergePanel({
         });
         scrollToBottom();
       }
+
+      // Let the reply sit on screen for a beat before moving — an instant
+      // jump the moment the match is known feels like a glitch, not a reply.
+      if (matchedId && matchedId !== currentQuestionId) {
+        setStreaming(false);
+        setNavigating(true);
+        await new Promise((resolve) => setTimeout(resolve, NAVIGATE_PAUSE_MS));
+        navigate(router, `/oasis/${matchedId}`);
+      }
     } catch {
       setMessages((prev) => {
         const next = [...prev];
         next[next.length - 1] = {
           role: "assistant",
-          text: "Something went wrong reaching the concierge. Please try again.",
+          text: "Hmm, I couldn't reach the concierge just now — mind trying again?",
         };
         return next;
       });
     } finally {
       setStreaming(false);
+      setNavigating(false);
       scrollToBottom();
     }
   }
@@ -213,14 +240,14 @@ export function ConciergePanel({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
-          disabled={streaming}
+          disabled={streaming || navigating}
           placeholder="Ask the concierge…"
           className="flex-1 border-none outline-none bg-transparent text-[14px] text-oasis-ink placeholder:text-oasis-ink3 disabled:cursor-not-allowed"
         />
         <button
           type="button"
           onClick={send}
-          disabled={streaming || !draft.trim()}
+          disabled={streaming || navigating || !draft.trim()}
           className="w-9 h-9 rounded-[10px] bg-oasis-acc text-white flex items-center justify-center font-semibold text-[17px] shrink-0 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           ↑
