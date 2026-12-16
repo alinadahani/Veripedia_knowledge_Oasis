@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useConcierge } from "@/components/ConciergeContext";
 
@@ -72,9 +72,10 @@ export function ConciergePanel({
     setStreaming,
     collapsed,
     setCollapsed,
+    navigating,
+    setNavigating,
   } = useConcierge();
   const threadRef = useRef<HTMLDivElement>(null);
-  const [navigating, setNavigating] = useState(false);
 
   const isOasis = variant === "oasis";
   const width = isOasis ? "w-[382px]" : "w-[404px]";
