@@ -59,7 +59,7 @@ export default async function OasisQuestionPage({
           <QuestionNav prev={prev} next={next} />
         </div>
         <div className="hidden lg:flex">
-          <ConciergePanel variant="oasis" />
+          <ConciergePanel variant="oasis" currentQuestionId={question.id} />
         </div>
       </div>
     </div>

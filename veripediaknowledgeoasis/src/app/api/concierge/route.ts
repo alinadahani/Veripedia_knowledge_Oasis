@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { getAllQuestions, getQuestionById } from "@/lib/faq";
 
 export const runtime = "nodejs";
 
@@ -7,9 +8,59 @@ Answer ONLY using content retrieved via file search from the knowledge base.
 If nothing relevant is retrieved, say you don't have grounded information on
 that topic yet — do not guess. Always cite the source(s) your answer came from.`;
 
+const MATCH_INSTRUCTIONS = `You match a user's message against a fixed list of Knowledge Oasis
+FAQ questions. Return the id of the question the user is clearly asking — a near-duplicate
+or a direct rephrasing of one specific question in the list. If the message is only loosely
+related, asks about several of them at once, or is general chit-chat, return "none". Never
+guess a close-but-wrong id just to pick something.`;
+
 const VECTOR_STORE_ID = "vs_6a92679ddc74819196397455f29b1032";
 const MODEL = process.env.OPENAI_CONCIERGE_MODEL || "gpt-5.6-terra";
 const MAX_QUESTION_LENGTH = 2000;
+
+/**
+ * Checks the user's message against the 50 known Oasis questions. Returns the
+ * matched id, or null if nothing matched (or the check itself failed) — in
+ * either case the caller falls back to the normal file-search answer.
+ */
+async function findMatchingQuestionId(client: OpenAI, question: string): Promise<string | null> {
+  const all = getAllQuestions();
+  const ids = all.map((q) => q.id);
+  const list = all.map((q) => `${q.id}: ${q.question}`).join("\n");
+
+  try {
+    const result = await client.responses.create({
+      model: MODEL,
+      instructions: MATCH_INSTRUCTIONS,
+      input: `User message: ${question}\n\nKnowledge Oasis questions:\n${list}`,
+      text: {
+        format: {
+          type: "json_schema",
+          name: "oasis_match",
+          schema: {
+            type: "object",
+            properties: {
+              matched_id: {
+                type: "string",
+                enum: [...ids, "none"],
+                description:
+                  'The id of the Knowledge Oasis question this message clearly asks, or "none".',
+              },
+            },
+            required: ["matched_id"],
+            additionalProperties: false,
+          },
+          strict: true,
+        },
+      },
+    });
+
+    const parsed = JSON.parse(result.output_text) as { matched_id: string };
+    return parsed.matched_id !== "none" ? parsed.matched_id : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function POST(req: Request) {
   let question: unknown;
@@ -34,6 +85,21 @@ export async function POST(req: Request) {
   }
 
   const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+  const matchedId = await findMatchingQuestionId(client, question);
+  if (matchedId) {
+    const match = getQuestionById(matchedId);
+    if (match) {
+      const text = `Found it — opening "${match.question.question}" with the full write-up, pros & cons, and sources.`;
+      return new Response(text, {
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Oasis-Match-Id": matchedId,
+        },
+      });
+    }
+  }
 
   let stream;
   try {

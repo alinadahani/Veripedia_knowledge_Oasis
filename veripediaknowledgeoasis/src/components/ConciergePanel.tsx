@@ -1,14 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-
-const WELCOME_MESSAGE =
-  "Hi — I'm the Concitor Concierge. Ask me anything from the Knowledge Oasis and I'll answer from the FAQ, with sources.";
-
-type ChatMessage = {
-  role: "user" | "assistant";
-  text: string;
-};
+import { useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useConcierge } from "@/components/ConciergeContext";
 
 function Orb() {
   return (
@@ -47,13 +41,25 @@ function UserBubble({ text }: { text: string }) {
   );
 }
 
-export function ConciergePanel({ variant }: { variant: "landing" | "oasis" }) {
-  const [collapsed, setCollapsed] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "assistant", text: WELCOME_MESSAGE },
-  ]);
-  const [draft, setDraft] = useState("");
-  const [streaming, setStreaming] = useState(false);
+export function ConciergePanel({
+  variant,
+  currentQuestionId,
+}: {
+  variant: "landing" | "oasis";
+  /** The question id this page is already showing, if any — skips a no-op navigation to itself. */
+  currentQuestionId?: string;
+}) {
+  const router = useRouter();
+  const {
+    messages,
+    setMessages,
+    draft,
+    setDraft,
+    streaming,
+    setStreaming,
+    collapsed,
+    setCollapsed,
+  } = useConcierge();
   const threadRef = useRef<HTMLDivElement>(null);
 
   const isOasis = variant === "oasis";
@@ -96,6 +102,11 @@ export function ConciergePanel({ variant }: { variant: "landing" | "oasis" }) {
           return next;
         });
         return;
+      }
+
+      const matchedId = res.headers.get("X-Oasis-Match-Id");
+      if (matchedId && matchedId !== currentQuestionId) {
+        router.push(`/oasis/${matchedId}`);
       }
 
       const reader = res.body.getReader();

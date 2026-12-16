@@ -83,3 +83,35 @@ test("no stale demo chrome remains on the console rail", async ({ page }) => {
     expect(text).not.toContain(phrase);
   }
 });
+
+test("asking the concierge a matched question navigates to its Oasis page, keeping the chat", async ({
+  page,
+}, testInfo) => {
+  // The concierge panel is desktop-only (`hidden lg:flex`).
+  testInfo.skip(testInfo.project.name === "phone", "concierge panel is hidden below the lg breakpoint");
+
+  const errors = trackErrors(page);
+  // Stub the API so this doesn't depend on a live OPENAI_API_KEY — it only
+  // proves the client reads the match header and navigates, not that the
+  // model picks the right id.
+  await page.route("**/api/concierge", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/plain; charset=utf-8",
+      headers: { "X-Oasis-Match-Id": "q5" },
+      body: 'Found it — opening "What should I realistically expect in terms of ROI timeline from AI investments at a portco?" with the full write-up, pros & cons, and sources.',
+    })
+  );
+
+  await page.goto("/");
+  await page.getByPlaceholder("Ask the concierge…").fill("what's a realistic AI ROI timeline?");
+  await page.getByRole("button", { name: "↑" }).click();
+
+  await expect(page).toHaveURL(/\/oasis\/q5\/?$/);
+  await expect(page.getByText("SHORT ANSWER")).toBeVisible();
+  // The conversation (user question + the "found it" reply) survives the
+  // navigation even though a fresh ConciergePanel mounts on the new page.
+  await expect(page.getByText("what's a realistic AI ROI timeline?")).toBeVisible();
+  await expect(page.getByText(/Found it — opening/)).toBeVisible();
+  expect(errors).toEqual([]);
+});

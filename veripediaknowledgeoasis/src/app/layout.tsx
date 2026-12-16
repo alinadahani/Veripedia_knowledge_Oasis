@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { ConciergeProvider } from "@/components/ConciergeContext";
 import "./globals.css";
 
 // Fonts are bundled in ./fonts (Latin subset, SIL Open Font License) instead of
@@ -50,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plexSans.variable} ${plexMono.variable} ${spectral.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-oasis-bg text-oasis-ink font-sans">
-        {children}
+        <ConciergeProvider>{children}</ConciergeProvider>
       </body>
     </html>
   );
