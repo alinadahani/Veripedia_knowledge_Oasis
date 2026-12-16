@@ -115,3 +115,40 @@ test("asking the concierge a matched question navigates to its Oasis page, keepi
   await expect(page.getByText(/taking you to/)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("an out-of-context answer is flagged uncurated, then curated via the expert panel", async ({
+  page,
+}, testInfo) => {
+  testInfo.skip(testInfo.project.name === "phone", "concierge panel is hidden below the lg breakpoint");
+
+  const question = "Can Veripedia predict next week's lottery numbers?";
+  // No X-Oasis-Match-Id header — this is the generative path, not a Knowledge
+  // Oasis match, so the client should flag it uncurated instead of navigating.
+  await page.route("**/api/concierge", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/plain; charset=utf-8",
+      body: "Not something the Oasis tracks — I can't predict lottery numbers.",
+    })
+  );
+
+  await page.goto("/");
+  await page.getByPlaceholder("Ask the concierge…").fill(question);
+  await page.getByRole("button", { name: "↑" }).click();
+
+  await expect(page.getByText("Uncurated · pending expert review")).toBeVisible();
+
+  await page.goto("/experts");
+  const pendingCard = page.getByText(question).locator("..").locator("..");
+  await expect(pendingCard.getByText("Uncurated · pending expert review")).toBeVisible();
+  await pendingCard.getByRole("button", { name: "Mark as curated" }).click();
+  await expect(pendingCard.getByText("Curated · verified")).toBeVisible();
+
+  await page.goto("/my-questions");
+  const row = page.getByText(question).locator("..").locator("..");
+  await expect(row.getByText("Curated · verified")).toBeVisible();
+  await row.getByRole("button", { name: "View report" }).click();
+  const report = page.locator("pre");
+  await expect(report).toContainText("Concitor Expert Panel");
+  await expect(report).toContainText(question);
+});

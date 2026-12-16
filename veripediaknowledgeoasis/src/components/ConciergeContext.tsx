@@ -1,10 +1,14 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { loadQueue, subscribeToQueueChanges, type CurationStatus } from "@/lib/curation";
 
 export type ChatMessage = {
   role: "user" | "assistant";
   text: string;
+  /** Set only on generative answers outside the Knowledge Oasis — see src/lib/curation.ts. */
+  curationId?: string;
+  curationStatus?: CurationStatus;
 };
 
 const WELCOME_MESSAGE =
@@ -40,6 +44,24 @@ export function ConciergeProvider({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [navigating, setNavigating] = useState(false);
   const [panelWidth, setPanelWidth] = useState(404);
+
+  // Picks up curations made from the expert panel — same tab (after
+  // navigating back) or another one — so a bubble's dot can turn green
+  // without the person having to re-ask.
+  useEffect(() => {
+    return subscribeToQueueChanges(() => {
+      const queue = loadQueue();
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (!m.curationId || m.curationStatus === "curated") return m;
+          const match = queue.find((entry) => entry.id === m.curationId);
+          return match && match.status === "curated"
+            ? { ...m, curationStatus: "curated" }
+            : m;
+        }),
+      );
+    });
+  }, []);
 
   return (
     <ConciergeStateContext.Provider

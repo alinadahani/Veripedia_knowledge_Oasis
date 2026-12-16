@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useConcierge } from "@/components/ConciergeContext";
+import { useConcierge, type ChatMessage } from "@/components/ConciergeContext";
+import { CurationDot } from "@/components/CurationDot";
+import { addToQueue } from "@/lib/curation";
 
 // Lets the message land, gives the person a moment to read it, then moves on —
 // an instant jump reads as a glitch, not a response to what they just asked.
@@ -34,12 +36,17 @@ function Orb() {
   );
 }
 
-function AssistantBubble({ text }: { text: string }) {
+function AssistantBubble({ text, curationStatus }: { text: string; curationStatus?: ChatMessage["curationStatus"] }) {
   return (
-    <div className="flex justify-start mb-2.5">
+    <div className="flex flex-col items-start mb-2.5">
       <div className="max-w-[90%] bg-oasis-surf2 text-oasis-ink border border-oasis-line rounded-tl-[3px] rounded-tr-[13px] rounded-br-[13px] rounded-bl-[13px] px-3.5 py-2.5 font-serif text-[14.5px] leading-[1.55] shadow-[0_1px_2px_rgba(40,30,20,.04)] whitespace-pre-wrap">
         {text}
       </div>
+      {curationStatus && (
+        <div className="mt-1 ml-1">
+          <CurationDot status={curationStatus} />
+        </div>
+      )}
     </div>
   );
 }
@@ -136,11 +143,13 @@ export function ConciergePanel({
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
+      let fullText = "";
 
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
         const chunk = decoder.decode(value, { stream: true });
+        fullText += chunk;
         setMessages((prev) => {
           const next = [...prev];
           const last = next[next.length - 1];
@@ -148,6 +157,18 @@ export function ConciergePanel({
           return next;
         });
         scrollToBottom();
+      }
+
+      // Answers outside the Knowledge Oasis aren't pre-vetted the way the FAQ
+      // set is — flag them for expert review instead of presenting them as final.
+      if (!matchedId && fullText.trim() && !fullText.includes("[error:")) {
+        const entry = addToQueue(question, fullText);
+        setMessages((prev) => {
+          const next = [...prev];
+          const last = next[next.length - 1];
+          next[next.length - 1] = { ...last, curationId: entry.id, curationStatus: entry.status };
+          return next;
+        });
       }
 
       // Let the reply sit on screen for a beat before moving — an instant
@@ -228,7 +249,7 @@ export function ConciergePanel({
       <div ref={threadRef} className="flex-1 overflow-y-auto p-5">
         {messages.map((m, i) =>
           m.role === "assistant" ? (
-            <AssistantBubble key={i} text={m.text || "…"} />
+            <AssistantBubble key={i} text={m.text || "…"} curationStatus={m.curationStatus} />
           ) : (
             <UserBubble key={i} text={m.text} />
           ),

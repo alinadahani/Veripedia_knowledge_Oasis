@@ -1,6 +1,12 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { PlatformFlowDemo } from "@/components/PlatformFlowDemo";
 
 export function Hero() {
+  const [tourSignal, setTourSignal] = useState(0);
+
   return (
     <div className="flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-12 max-w-[760px]">
       <div className="inline-flex items-center gap-1.5 font-mono font-medium text-[11.5px] tracking-[0.04em] text-oasis-acc bg-oasis-acc-soft px-[11px] py-[5px] rounded-full">
@@ -21,21 +27,15 @@ export function Hero() {
         >
           Enter the Oasis
         </Link>
-        <span className="px-5 py-[11px] rounded-[10px] border border-oasis-line text-oasis-ink font-medium text-[14px] cursor-pointer">
+        <button
+          type="button"
+          onClick={() => setTourSignal((s) => s + 1)}
+          className="px-5 py-[11px] rounded-[10px] border border-oasis-line text-oasis-ink font-medium text-[14px] cursor-pointer"
+        >
           Watch the 2-min tour
-        </span>
+        </button>
       </div>
-      <div
-        className="mt-11 h-[160px] sm:h-[230px] rounded-[14px] border border-oasis-line flex items-center justify-center"
-        style={{
-          background:
-            "repeating-linear-gradient(135deg, var(--oasis-line2), var(--oasis-line2) 10px, transparent 10px, transparent 20px)",
-        }}
-      >
-        <span className="font-mono font-medium text-[12px] text-oasis-ink3 tracking-[0.04em]">
-          product shot · Flow Studio
-        </span>
-      </div>
+      <PlatformFlowDemo restartSignal={tourSignal} />
     </div>
   );
 }

@@ -22,8 +22,20 @@ export function SiteHeader() {
           {NAV_ITEMS[2]}
         </span>
       </nav>
-      <div className="ml-auto font-medium text-[13.5px] text-oasis-ink cursor-pointer">
-        Sign in
+      <div className="ml-auto flex items-center gap-5">
+        <Link
+          href="/my-questions"
+          className="hidden sm:inline font-medium text-[13.5px] text-oasis-ink2 hover:text-oasis-acc"
+        >
+          My questions
+        </Link>
+        <Link
+          href="/experts"
+          className="hidden sm:inline font-medium text-[13.5px] text-oasis-ink2 hover:text-oasis-acc"
+        >
+          Expert panel
+        </Link>
+        <div className="font-medium text-[13.5px] text-oasis-ink cursor-pointer">Sign in</div>
       </div>
     </header>
   );
