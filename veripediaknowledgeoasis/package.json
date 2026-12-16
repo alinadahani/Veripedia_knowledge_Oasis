@@ -11,7 +11,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "next": "^16.5.1",
+    "next": "^16.5.2",
     "openai": "^7.10.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
@@ -23,7 +23,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "^16.5.1",
+    "eslint-config-next": "^16.5.2",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.12"
@@ -32,6 +32,7 @@
     "node": ">=20.9"
   },
   "overrides": {
-    "flatted": "^3.6.1"
+    "flatted": "^3.6.1",
+    "semver": "^7.8.6"
   }
 }
