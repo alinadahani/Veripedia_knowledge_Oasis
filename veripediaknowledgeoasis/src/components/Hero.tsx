@@ -20,7 +20,7 @@ export function Hero() {
   const [tourSignal, setTourSignal] = useState(0);
 
   return (
-    <div className="relative overflow-hidden flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-12 max-w-[760px]">
+    <div className="relative flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-12 max-w-[760px]">
       <AmbientBlobs />
       <motion.div initial="hidden" animate="visible" variants={container}>
         <motion.div
