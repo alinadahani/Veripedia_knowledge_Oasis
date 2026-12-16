@@ -21,6 +21,9 @@ interface ConciergeState {
   setCollapsed: (collapsed: boolean) => void;
   navigating: boolean;
   setNavigating: (navigating: boolean) => void;
+  /** Current width (px) of the concierge aside, so the overlay can stop short of it. */
+  panelWidth: number;
+  setPanelWidth: (panelWidth: number) => void;
 }
 
 const ConciergeStateContext = createContext<ConciergeState | null>(null);
@@ -36,6 +39,7 @@ export function ConciergeProvider({ children }: { children: ReactNode }) {
   const [streaming, setStreaming] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [navigating, setNavigating] = useState(false);
+  const [panelWidth, setPanelWidth] = useState(404);
 
   return (
     <ConciergeStateContext.Provider
@@ -50,10 +54,12 @@ export function ConciergeProvider({ children }: { children: ReactNode }) {
         setCollapsed,
         navigating,
         setNavigating,
+        panelWidth,
+        setPanelWidth,
       }}
     >
       {children}
-      <NavigatingOverlay navigating={navigating} />
+      <NavigatingOverlay navigating={navigating} panelWidth={panelWidth} />
     </ConciergeStateContext.Provider>
   );
 }
@@ -67,11 +73,15 @@ export function useConcierge(): ConciergeState {
 // Rendered once, in the persistent provider (not per-page), so it never
 // unmounts across the navigation it is meant to smooth over — only its
 // opacity transitions, which is what makes the fade read as continuous.
-function NavigatingOverlay({ navigating }: { navigating: boolean }) {
+// Stops short of the concierge aside (desktop only — the aside is hidden
+// below lg, so the overlay covers the full screen there) so the chat stays
+// visibly live behind it instead of looking frozen.
+function NavigatingOverlay({ navigating, panelWidth }: { navigating: boolean; panelWidth: number }) {
   return (
     <div
       aria-hidden={!navigating}
-      className={`fixed inset-0 z-[999] flex items-center justify-center bg-oasis-bg/75 backdrop-blur-[2px] transition-opacity duration-300 ${
+      style={{ "--concierge-panel-w": `${panelWidth}px` } as React.CSSProperties}
+      className={`fixed inset-0 lg:[right:var(--concierge-panel-w)] z-[999] flex items-center justify-center bg-oasis-bg/75 backdrop-blur-[2px] transition-opacity duration-300 ${
         navigating ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
     >

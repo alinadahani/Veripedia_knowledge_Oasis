@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useConcierge } from "@/components/ConciergeContext";
 
@@ -74,12 +74,19 @@ export function ConciergePanel({
     setCollapsed,
     navigating,
     setNavigating,
+    setPanelWidth,
   } = useConcierge();
   const threadRef = useRef<HTMLDivElement>(null);
 
   const isOasis = variant === "oasis";
   const width = isOasis ? "w-[382px]" : "w-[404px]";
   const name = isOasis ? "Concierge" : "Concitor Concierge";
+
+  // So the navigating overlay (rendered above every page) knows how wide this
+  // aside actually is right now, and can stop short of it instead of covering it.
+  useEffect(() => {
+    setPanelWidth(isOasis ? (collapsed ? 48 : 382) : 404);
+  }, [isOasis, collapsed, setPanelWidth]);
   const status = navigating
     ? "Opening the full answer…"
     : streaming
