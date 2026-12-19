@@ -10,24 +10,30 @@ If nothing relevant is retrieved, say so plainly and kindly — do not guess. Al
 the source(s) your answer came from.`;
 
 const MATCH_INSTRUCTIONS = `You match a user's message against a fixed list of Knowledge Oasis
-FAQ questions. Return the id of the question the user is clearly asking — a near-duplicate
-or a direct rephrasing of one specific question in the list. If the message is only loosely
-related, asks about several of them at once, or is general chit-chat, return "none". Never
-guess a close-but-wrong id just to pick something.`;
+FAQ questions, each shown with a one-line summary of what it actually covers. Return the id of
+the single question whose content most directly answers what the user is asking — match on
+topic and substance, not on wording. The user's phrasing can be completely different from the
+question's as long as the underlying thing they want to know is the same one that question
+covers. If the message spans several of these topics at once, is only tangentially related to
+any of them, or is general chit-chat, return "none". Never guess a close-but-wrong id just to
+pick something.`;
 
 const VECTOR_STORE_ID = "vs_6a92679ddc74819196397455f29b1032";
 const MODEL = process.env.OPENAI_CONCIERGE_MODEL || "gpt-5.6-terra";
 const MAX_QUESTION_LENGTH = 2000;
 
 /**
- * Checks the user's message against the 50 known Oasis questions. Returns the
+ * Checks the user's message against the 50 known Oasis questions, matching on
+ * each question's actual content rather than its exact wording. Returns the
  * matched id, or null if nothing matched (or the check itself failed) — in
  * either case the caller falls back to the normal file-search answer.
  */
 async function findMatchingQuestionId(client: OpenAI, question: string): Promise<string | null> {
   const all = getAllQuestions();
   const ids = all.map((q) => q.id);
-  const list = all.map((q) => `${q.id}: ${q.question}`).join("\n");
+  const list = all
+    .map((q) => `${q.id}: ${q.question}\n   Covers: ${q.quick_answer}`)
+    .join("\n");
 
   try {
     const result = await client.responses.create({
