@@ -18,9 +18,14 @@ export function SiteHeader() {
       </Link>
       <nav className="hidden md:flex gap-[22px] ml-[18px]">
         <span className="font-semibold text-[13.5px] text-oasis-acc cursor-pointer">Veripedia</span>
-        <span className="font-medium text-[13.5px] text-oasis-ink2 hover:text-oasis-acc transition-colors cursor-pointer">
+        <a
+          href="https://concitor.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-[13.5px] text-oasis-ink2 hover:text-oasis-acc transition-colors"
+        >
           Company
-        </span>
+        </a>
       </nav>
       <div className="ml-auto flex items-center gap-5">
         <Link
