@@ -193,6 +193,7 @@ export function ConciergePanel({
       }
 
       const matchedId = res.headers.get("X-Oasis-Match-Id");
+      const outOfScope = res.headers.get("X-Oasis-Out-Of-Scope") === "1";
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -214,7 +215,9 @@ export function ConciergePanel({
 
       // Answers outside the Knowledge Oasis aren't pre-vetted the way the FAQ
       // set is — flag them for expert review instead of presenting them as final.
-      if (!matchedId && fullText.trim() && !fullText.includes("[error:")) {
+      // A decline for being out of scope isn't an answer at all, so it skips
+      // review entirely rather than landing on /my-questions.
+      if (!matchedId && !outOfScope && fullText.trim() && !fullText.includes("[error:")) {
         const entry = addToQueue(question, fullText);
         setMessages((prev) => {
           const next = [...prev];

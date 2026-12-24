@@ -18,19 +18,33 @@ topic and substance, not on wording. The user's phrasing can be completely diffe
 question's as long as the underlying thing they want to know is the same one that question
 covers. If the message spans several of these topics at once, is only tangentially related to
 any of them, or is general chit-chat, return "none". Never guess a close-but-wrong id just to
-pick something.`;
+pick something.
+
+You also decide whether the message is in scope at all: the Concitor Concierge only covers AI
+in mid-market private equity — deal sourcing, portfolio company operations, LP communication,
+AI strategy and the like. Set in_domain to true for anything in that space, whether or not it
+matches one of the listed questions. Set it to false only for things clearly unrelated to that
+domain — general trivia, current events, weather, sports, personal topics, and so on.`;
 
 const VECTOR_STORE_ID = "vs_6a92679ddc74819196397455f29b1032";
 const MODEL = process.env.OPENAI_CONCIERGE_MODEL || "gpt-5.6-terra";
 const MAX_QUESTION_LENGTH = 2000;
 
+interface Classification {
+  /** The matched Knowledge Oasis question id, or null if none matched. */
+  matchedId: string | null;
+  /** Whether the message is about AI-in-PE at all, matched or not. */
+  inDomain: boolean;
+}
+
 /**
- * Checks the user's message against the 50 known Oasis questions, matching on
- * each question's actual content rather than its exact wording. Returns the
- * matched id, or null if nothing matched (or the check itself failed) — in
- * either case the caller falls back to the normal file-search answer.
+ * Classifies the user's message in one pass: whether it matches one of the 50
+ * known Oasis questions (on content, not wording), and whether it's in scope
+ * for this concierge at all. Fails open on error — both a classifier hiccup
+ * and an honest "none"/true both fall through to the normal answer path, so
+ * an internal failure here never wrongly blocks a legitimate question.
  */
-async function findMatchingQuestionId(client: OpenAI, question: string): Promise<string | null> {
+async function classifyQuestion(client: OpenAI, question: string): Promise<Classification> {
   const all = getAllQuestions();
   const ids = all.map((q) => q.id);
   const list = all
@@ -55,8 +69,13 @@ async function findMatchingQuestionId(client: OpenAI, question: string): Promise
                 description:
                   'The id of the Knowledge Oasis question this message clearly asks, or "none".',
               },
+              in_domain: {
+                type: "boolean",
+                description:
+                  "Whether the message is about AI in private equity at all, regardless of whether it matches a listed question.",
+              },
             },
-            required: ["matched_id"],
+            required: ["matched_id", "in_domain"],
             additionalProperties: false,
           },
           strict: true,
@@ -64,10 +83,13 @@ async function findMatchingQuestionId(client: OpenAI, question: string): Promise
       },
     });
 
-    const parsed = JSON.parse(result.output_text) as { matched_id: string };
-    return parsed.matched_id !== "none" ? parsed.matched_id : null;
+    const parsed = JSON.parse(result.output_text) as { matched_id: string; in_domain: boolean };
+    return {
+      matchedId: parsed.matched_id !== "none" ? parsed.matched_id : null,
+      inDomain: parsed.in_domain,
+    };
   } catch {
-    return null;
+    return { matchedId: null, inDomain: true };
   }
 }
 
@@ -95,7 +117,7 @@ export async function POST(req: Request) {
 
   const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-  const matchedId = await findMatchingQuestionId(client, question);
+  const { matchedId, inDomain } = await classifyQuestion(client, question);
   if (matchedId) {
     const match = getQuestionById(matchedId);
     if (match) {
@@ -108,6 +130,17 @@ export async function POST(req: Request) {
         },
       });
     }
+  }
+
+  if (!inDomain) {
+    const text = `That's outside what I cover — I'm built specifically for AI-in-private-equity questions: deal sourcing, portco readiness, LP communication, and the like. Try me again with something in that space!`;
+    return new Response(text, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Oasis-Out-Of-Scope": "1",
+      },
+    });
   }
 
   let stream;
