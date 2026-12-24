@@ -9,6 +9,8 @@ export type ChatMessage = {
   /** Set only on generative answers outside the Knowledge Oasis — see src/lib/curation.ts. */
   curationId?: string;
   curationStatus?: CurationStatus;
+  /** Set when this reply matched a Knowledge Oasis question — lets the bubble offer a link to it. */
+  matchedId?: string;
 };
 
 const WELCOME_MESSAGE =

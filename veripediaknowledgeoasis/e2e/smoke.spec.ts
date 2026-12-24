@@ -84,7 +84,7 @@ test("no stale demo chrome remains on the console rail", async ({ page }) => {
   }
 });
 
-test("asking the concierge a matched question navigates to its Oasis page, keeping the chat", async ({
+test("asking the concierge a matched question answers in chat, then navigates to its Oasis page on request", async ({
   page,
 }, testInfo) => {
   // The concierge panel is desktop-only (`hidden lg:flex`).
@@ -92,14 +92,14 @@ test("asking the concierge a matched question navigates to its Oasis page, keepi
 
   const errors = trackErrors(page);
   // Stub the API so this doesn't depend on a live OPENAI_API_KEY — it only
-  // proves the client reads the match header and navigates, not that the
-  // model picks the right id.
+  // proves the client reads the match header and offers the full page, not
+  // that the model picks the right id.
   await page.route("**/api/concierge", (route) =>
     route.fulfill({
       status: 200,
       contentType: "text/plain; charset=utf-8",
       headers: { "X-Oasis-Match-Id": "q5" },
-      body: 'Great question! I know exactly where that is — taking you to "What should I realistically expect in terms of ROI timeline from AI investments at a portco?" now, with the full write-up, pros & cons, and sources.',
+      body: 'Most teams see early signal within two quarters.\n\nThat\'s the short version — there\'s a complete write-up waiting for you in the Oasis, with the bigger picture, pros & cons, and sources: "What should I realistically expect in terms of ROI timeline from AI investments at a portco?".',
     })
   );
 
@@ -107,12 +107,17 @@ test("asking the concierge a matched question navigates to its Oasis page, keepi
   await page.getByPlaceholder("Ask the concierge…").fill("what's a realistic AI ROI timeline?");
   await page.getByRole("button", { name: "↑" }).click();
 
+  // The reply lands in chat without leaving the page — no forced navigation.
+  await expect(page.getByText("Most teams see early signal within two quarters.")).toBeVisible();
+  await expect(page).toHaveURL("/");
+
+  // Only clicking the offered link actually navigates — the chat up to that
+  // point (the user's question and the short answer) survives it.
+  await page.getByRole("button", { name: "Open the full Oasis page →" }).click();
   await expect(page).toHaveURL(/\/oasis\/q5\/?$/);
   await expect(page.getByText("SHORT ANSWER")).toBeVisible();
-  // The conversation (user question + the "found it" reply) survives the
-  // navigation even though a fresh ConciergePanel mounts on the new page.
   await expect(page.getByText("what's a realistic AI ROI timeline?")).toBeVisible();
-  await expect(page.getByText(/taking you to/)).toBeVisible();
+  await expect(page.getByText("Most teams see early signal within two quarters.")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

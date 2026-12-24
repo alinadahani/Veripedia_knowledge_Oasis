@@ -7,17 +7,18 @@ import { useConcierge, type ChatMessage } from "@/components/ConciergeContext";
 import { CurationDot } from "@/components/CurationDot";
 import { addToQueue } from "@/lib/curation";
 
-// Lets the message land, gives the person a moment to read it, then moves on —
-// an instant jump reads as a glitch, not a response to what they just asked.
-const NAVIGATE_PAUSE_MS = 700;
-
-function navigate(router: ReturnType<typeof useRouter>, href: string) {
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+// Returns a promise that resolves once the transition has actually finished,
+// so a caller that shows a loading state while it waits knows exactly when to
+// clear it — instead of guessing with an arbitrary timeout.
+function navigate(router: ReturnType<typeof useRouter>, href: string): Promise<void> {
+  const doc = document as Document & {
+    startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+  };
   if (typeof doc.startViewTransition === "function") {
-    doc.startViewTransition(() => router.push(href));
-  } else {
-    router.push(href);
+    return doc.startViewTransition(() => router.push(href)).finished;
   }
+  router.push(href);
+  return Promise.resolve();
 }
 
 function Orb() {
@@ -40,7 +41,17 @@ function Orb() {
   );
 }
 
-function AssistantBubble({ text, curationStatus }: { text: string; curationStatus?: ChatMessage["curationStatus"] }) {
+function AssistantBubble({
+  text,
+  curationStatus,
+  matchedId,
+  onOpenMatch,
+}: {
+  text: string;
+  curationStatus?: ChatMessage["curationStatus"];
+  matchedId?: string;
+  onOpenMatch?: (id: string) => void;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -51,6 +62,17 @@ function AssistantBubble({ text, curationStatus }: { text: string; curationStatu
       <div className="max-w-[90%] bg-oasis-surf2 text-oasis-ink border border-oasis-line rounded-tl-[3px] rounded-tr-[13px] rounded-br-[13px] rounded-bl-[13px] px-3.5 py-2.5 font-serif text-[14.5px] leading-[1.55] shadow-[0_1px_2px_rgba(40,30,20,.04)] whitespace-pre-wrap">
         {text}
       </div>
+      {matchedId && onOpenMatch && (
+        <motion.button
+          type="button"
+          whileHover={{ y: -1 }}
+          whileTap={{ scale: 0.97 }}
+          onClick={() => onOpenMatch(matchedId)}
+          className="mt-1.5 ml-1 inline-flex items-center gap-1 font-medium text-[13px] text-oasis-acc cursor-pointer"
+        >
+          Open the full Oasis page →
+        </motion.button>
+      )}
       {curationStatus && (
         <div className="mt-1 ml-1">
           <CurationDot status={curationStatus} />
@@ -123,6 +145,12 @@ export function ConciergePanel({
     });
   }
 
+  async function openMatch(id: string) {
+    setNavigating(true);
+    await navigate(router, `/oasis/${id}`);
+    setNavigating(false);
+  }
+
   async function send() {
     const question = draft.trim();
     if (!question || streaming || navigating) return;
@@ -185,13 +213,16 @@ export function ConciergePanel({
         });
       }
 
-      // Let the reply sit on screen for a beat before moving — an instant
-      // jump the moment the match is known feels like a glitch, not a reply.
+      // Don't navigate away on our own — just offer the full page. The person
+      // asked a question and is reading an answer to it; whisking them off to
+      // another screen without being asked is what made the chat feel "off".
       if (matchedId && matchedId !== currentQuestionId) {
-        setStreaming(false);
-        setNavigating(true);
-        await new Promise((resolve) => setTimeout(resolve, NAVIGATE_PAUSE_MS));
-        navigate(router, `/oasis/${matchedId}`);
+        setMessages((prev) => {
+          const next = [...prev];
+          const last = next[next.length - 1];
+          next[next.length - 1] = { ...last, matchedId };
+          return next;
+        });
       }
     } catch {
       setMessages((prev) => {
@@ -263,7 +294,13 @@ export function ConciergePanel({
       <div ref={threadRef} className="flex-1 overflow-y-auto p-5">
         {messages.map((m, i) =>
           m.role === "assistant" ? (
-            <AssistantBubble key={i} text={m.text || "…"} curationStatus={m.curationStatus} />
+            <AssistantBubble
+              key={i}
+              text={m.text || "…"}
+              curationStatus={m.curationStatus}
+              matchedId={m.matchedId}
+              onOpenMatch={openMatch}
+            />
           ) : (
             <UserBubble key={i} text={m.text} />
           ),

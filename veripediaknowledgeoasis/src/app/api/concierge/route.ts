@@ -97,7 +97,7 @@ export async function POST(req: Request) {
   if (matchedId) {
     const match = getQuestionById(matchedId);
     if (match) {
-      const text = `Great question! I know exactly where that is — taking you to "${match.question.question}" now, with the full write-up, pros & cons, and sources.`;
+      const text = `${match.question.quick_answer}\n\nThat's the short version — there's a complete write-up waiting for you in the Oasis, with the bigger picture, pros & cons, and sources: "${match.question.question}".`;
       return new Response(text, {
         headers: {
           "Content-Type": "text/plain; charset=utf-8",
