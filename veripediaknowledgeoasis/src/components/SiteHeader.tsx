@@ -4,8 +4,6 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { BrandMark, BrandName } from "@/components/Brand";
 
-const NAV_ITEMS = ["Platform", "Solutions", "Company"];
-
 export function SiteHeader() {
   return (
     <motion.header
@@ -19,15 +17,9 @@ export function SiteHeader() {
         <BrandName />
       </Link>
       <nav className="hidden md:flex gap-[22px] ml-[18px]">
-        <span className="font-medium text-[13.5px] text-oasis-ink2 hover:text-oasis-acc transition-colors cursor-pointer">
-          {NAV_ITEMS[0]}
-        </span>
         <span className="font-semibold text-[13.5px] text-oasis-acc cursor-pointer">Veripedia</span>
         <span className="font-medium text-[13.5px] text-oasis-ink2 hover:text-oasis-acc transition-colors cursor-pointer">
-          {NAV_ITEMS[1]}
-        </span>
-        <span className="font-medium text-[13.5px] text-oasis-ink2 hover:text-oasis-acc transition-colors cursor-pointer">
-          {NAV_ITEMS[2]}
+          Company
         </span>
       </nav>
       <div className="ml-auto flex items-center gap-5">
