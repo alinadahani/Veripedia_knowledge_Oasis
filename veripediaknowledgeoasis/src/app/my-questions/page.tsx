@@ -13,11 +13,11 @@ export default function MyQuestionsPage() {
     <div className="min-h-screen w-full bg-oasis-bg text-oasis-ink">
       <SiteHeader />
       <main className="max-w-[820px] mx-auto px-5 sm:px-10 py-8 sm:py-12">
-        <div className="flex items-start justify-between gap-4 mb-2">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-4 mb-2">
           <h1 className="font-serif font-semibold text-[28px] sm:text-[33px] leading-[1.18] tracking-[-0.01em] text-oasis-ink">
             Your questions
           </h1>
-          <div className="shrink-0 mt-2 font-medium text-[13.5px] text-oasis-ink2">
+          <div className="sm:shrink-0 sm:mt-2 font-medium text-[13.5px] text-oasis-ink2">
             {entries.length} question{entries.length === 1 ? "" : "s"}
           </div>
         </div>
