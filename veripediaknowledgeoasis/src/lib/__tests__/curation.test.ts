@@ -45,6 +45,33 @@ describe("addToQueue / loadQueue", () => {
     vi.unstubAllGlobals();
     expect(loadQueue()).toEqual([]);
   });
+
+  it("re-asking the same question returns the existing entry instead of duplicating it", () => {
+    const first = addToQueue("What's a realistic AI ROI timeline?", "12-18 months.");
+    const second = addToQueue("What's a realistic AI ROI timeline?", "a different answer");
+
+    expect(second.id).toBe(first.id);
+    expect(loadQueue()).toHaveLength(1);
+  });
+
+  it("treats questions as the same regardless of casing or surrounding whitespace", () => {
+    const first = addToQueue("What's a realistic AI ROI timeline?", "12-18 months.");
+    const second = addToQueue("  what's a realistic ai roi timeline?  ", "a different answer");
+
+    expect(second.id).toBe(first.id);
+    expect(loadQueue()).toHaveLength(1);
+  });
+
+  it("re-asking an already-curated question keeps returning it as curated, not a fresh duplicate", () => {
+    const first = addToQueue("Why is the sky blue?", "Rayleigh scattering.");
+    curateEntry(first.id);
+
+    const second = addToQueue("Why is the sky blue?", "a different answer");
+
+    expect(second.id).toBe(first.id);
+    expect(second.status).toBe("curated");
+    expect(loadQueue()).toHaveLength(1);
+  });
 });
 
 describe("curateEntry", () => {

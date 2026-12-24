@@ -55,8 +55,19 @@ function newId(): string {
   return `entry-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-/** Called when the concierge answers a question outside the Knowledge Oasis. */
+function normalizeQuestion(question: string): string {
+  return question.trim().toLowerCase();
+}
+
+/** Called when the concierge answers a question outside the Knowledge Oasis.
+ * Re-asking a question already in the queue returns that entry instead of
+ * duplicating it — once curated, it stays treated as a trusted answer. */
 export function addToQueue(question: string, answer: string): CurationEntry {
+  const entries = loadQueue();
+  const normalized = normalizeQuestion(question);
+  const existing = entries.find((e) => normalizeQuestion(e.question) === normalized);
+  if (existing) return existing;
+
   const entry: CurationEntry = {
     id: newId(),
     question,
@@ -64,8 +75,7 @@ export function addToQueue(question: string, answer: string): CurationEntry {
     status: "uncurated",
     askedAt: new Date().toISOString(),
   };
-  const entries = [entry, ...loadQueue()];
-  saveQueue(entries);
+  saveQueue([entry, ...entries]);
   return entry;
 }
 
