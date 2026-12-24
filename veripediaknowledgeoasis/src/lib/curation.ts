@@ -118,6 +118,29 @@ export function curateEntry(id: string): CurationEntry | null {
   return updated;
 }
 
+/** Called when a follow-up refines an answer already in the queue (e.g. "give
+ * me a shorter version") — keeps the same entry and original question instead
+ * of queuing the follow-up's own text as an unrelated new question. A
+ * previously curated entry reverts to uncurated, since its verified report
+ * no longer matches the answer now shown. Returns null if the entry no
+ * longer exists. */
+export function updateEntryAnswer(id: string, answer: string): CurationEntry | null {
+  const entries = loadQueue();
+  const index = entries.findIndex((e) => e.id === id);
+  if (index === -1) return null;
+
+  const updated: CurationEntry = {
+    ...entries[index],
+    answer,
+    status: "uncurated",
+    curatedAt: undefined,
+    report: undefined,
+  };
+  entries[index] = updated;
+  saveQueue(entries);
+  return updated;
+}
+
 /** Called from /my-questions. No-op if the entry no longer exists. */
 export function removeEntry(id: string): void {
   const entries = loadQueue();

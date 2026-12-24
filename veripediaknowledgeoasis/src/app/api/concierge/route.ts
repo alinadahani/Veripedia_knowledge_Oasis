@@ -28,7 +28,12 @@ You also decide whether the message is in scope at all: the Concitor Concierge o
 in mid-market private equity — deal sourcing, portfolio company operations, LP communication,
 AI strategy and the like. Set in_domain to true for anything in that space, whether or not it
 matches one of the listed questions. Set it to false only for things clearly unrelated to that
-domain — general trivia, current events, weather, sports, personal topics, and so on.`;
+domain — general trivia, current events, weather, sports, personal topics, and so on.
+
+Finally, decide whether this message continues the single most recent exchange shown above —
+asking for the same underlying answer restated, shortened, expanded, clarified, or reformatted
+— rather than asking something new and distinct, even if still on topic. Set continues_previous
+to true only in that narrow case. If there is no prior conversation shown, it must be false.`;
 
 const VECTOR_STORE_ID = "vs_6a92679ddc74819196397455f29b1032";
 const MODEL = process.env.OPENAI_CONCIERGE_MODEL || "gpt-5.6-terra";
@@ -45,6 +50,8 @@ interface Classification {
   matchedId: string | null;
   /** Whether the message is about AI-in-PE at all, matched or not. */
   inDomain: boolean;
+  /** Whether this refines the previous exchange rather than asking something new. */
+  continuesPrevious: boolean;
 }
 
 /** Keeps only well-formed turns, most-recent `MAX_HISTORY_TURNS`. Never throws —
@@ -112,8 +119,15 @@ async function classifyQuestion(
                 description:
                   "Whether the message is about AI in private equity at all, regardless of whether it matches a listed question.",
               },
+              continues_previous: {
+                type: "boolean",
+                description:
+                  "Whether this message asks for the same underlying answer as the immediately " +
+                  "preceding exchange, just restated/shortened/expanded/reformatted, rather than " +
+                  "a new and distinct question. Always false if there's no prior exchange shown.",
+              },
             },
-            required: ["matched_id", "in_domain"],
+            required: ["matched_id", "in_domain", "continues_previous"],
             additionalProperties: false,
           },
           strict: true,
@@ -121,13 +135,18 @@ async function classifyQuestion(
       },
     });
 
-    const parsed = JSON.parse(result.output_text) as { matched_id: string; in_domain: boolean };
+    const parsed = JSON.parse(result.output_text) as {
+      matched_id: string;
+      in_domain: boolean;
+      continues_previous: boolean;
+    };
     return {
       matchedId: parsed.matched_id !== "none" ? parsed.matched_id : null,
       inDomain: parsed.in_domain,
+      continuesPrevious: parsed.continues_previous,
     };
   } catch {
-    return { matchedId: null, inDomain: true };
+    return { matchedId: null, inDomain: true, continuesPrevious: false };
   }
 }
 
@@ -157,7 +176,7 @@ export async function POST(req: Request) {
 
   const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-  const { matchedId, inDomain } = await classifyQuestion(client, question, history);
+  const { matchedId, inDomain, continuesPrevious } = await classifyQuestion(client, question, history);
   if (matchedId) {
     const match = getQuestionById(matchedId);
     if (match) {
@@ -234,6 +253,7 @@ export async function POST(req: Request) {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
+      ...(continuesPrevious ? { "X-Oasis-Continues-Previous": "1" } : {}),
     },
   });
 }

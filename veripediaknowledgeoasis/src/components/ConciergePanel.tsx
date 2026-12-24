@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { useConcierge, type ChatMessage } from "@/components/ConciergeContext";
 import { CurationDot } from "@/components/CurationDot";
-import { addToQueue } from "@/lib/curation";
+import { addToQueue, updateEntryAnswer } from "@/lib/curation";
 
 // The model's answers use ordinary markdown (bold, lists, links) — these map
 // each element to the bubble's existing look instead of react-markdown's
@@ -194,6 +194,10 @@ export function ConciergePanel({
     if (!question || streaming || navigating) return;
 
     const history = messages.slice(-HISTORY_EXCHANGES * 2).map((m) => ({ role: m.role, text: m.text }));
+    // messages always ends in an assistant turn (the welcome message, or a
+    // prior reply) — captured before this call's own append, so it's the
+    // reply this new message might be following up on.
+    const previousAssistant = messages[messages.length - 1];
 
     setDraft("");
     setMessages((prev) => [...prev, { role: "user", text: question }, { role: "assistant", text: "" }]);
@@ -247,7 +251,15 @@ export function ConciergePanel({
       // A decline for being out of scope isn't an answer at all, so it skips
       // review entirely rather than landing on /my-questions.
       if (!matchedId && !outOfScope && fullText.trim() && !fullText.includes("[error:")) {
-        const entry = addToQueue(question, fullText);
+        // A follow-up refining the still-open previous answer ("give me a
+        // shorter version") updates that same entry instead of queuing its
+        // own literal, context-free text as an unrelated new question.
+        const continuesPrevious = res.headers.get("X-Oasis-Continues-Previous") === "1";
+        const entry =
+          (continuesPrevious &&
+            previousAssistant.curationId &&
+            updateEntryAnswer(previousAssistant.curationId, fullText)) ||
+          addToQueue(question, fullText);
         setMessages((prev) => {
           const next = [...prev];
           const last = next[next.length - 1];

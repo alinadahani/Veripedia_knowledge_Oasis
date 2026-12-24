@@ -5,6 +5,7 @@ import {
   loadQueue,
   removeEntry,
   subscribeToQueueChanges,
+  updateEntryAnswer,
 } from "@/lib/curation";
 
 // vitest's default environment is node, so there's no real localStorage/window —
@@ -92,6 +93,34 @@ describe("curateEntry", () => {
 
   it("returns null for an id that doesn't exist", () => {
     expect(curateEntry("not-a-real-id")).toBeNull();
+  });
+});
+
+describe("updateEntryAnswer", () => {
+  it("replaces the answer in place, keeping the same id and question", () => {
+    const entry = addToQueue("What AI moves has Carlyle made?", "the long version");
+
+    const updated = updateEntryAnswer(entry.id, "the short version");
+
+    expect(updated?.id).toBe(entry.id);
+    expect(updated?.question).toBe("What AI moves has Carlyle made?");
+    expect(updated?.answer).toBe("the short version");
+    expect(loadQueue()).toHaveLength(1);
+  });
+
+  it("reverts an already-curated entry to uncurated and clears its report", () => {
+    const entry = addToQueue("What AI moves has Carlyle made?", "the long version");
+    curateEntry(entry.id);
+
+    const updated = updateEntryAnswer(entry.id, "the short version");
+
+    expect(updated?.status).toBe("uncurated");
+    expect(updated?.curatedAt).toBeUndefined();
+    expect(updated?.report).toBeUndefined();
+  });
+
+  it("returns null for an id that doesn't exist", () => {
+    expect(updateEntryAnswer("not-a-real-id", "answer")).toBeNull();
   });
 });
 
