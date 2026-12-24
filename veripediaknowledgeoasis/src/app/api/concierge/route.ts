@@ -20,6 +20,10 @@ covers. If the message spans several of these topics at once, is only tangential
 any of them, or is general chit-chat, return "none". Never guess a close-but-wrong id just to
 pick something.
 
+The message may be a short follow-up to the conversation shown before it ("give me a shorter
+version", "what about EQT instead", "expand on that") rather than a self-contained question —
+read it in that context rather than judging it in isolation.
+
 You also decide whether the message is in scope at all: the Concitor Concierge only covers AI
 in mid-market private equity — deal sourcing, portfolio company operations, LP communication,
 AI strategy and the like. Set in_domain to true for anything in that space, whether or not it
@@ -29,12 +33,42 @@ domain — general trivia, current events, weather, sports, personal topics, and
 const VECTOR_STORE_ID = "vs_6a92679ddc74819196397455f29b1032";
 const MODEL = process.env.OPENAI_CONCIERGE_MODEL || "gpt-5.6-terra";
 const MAX_QUESTION_LENGTH = 2000;
+const MAX_HISTORY_TURNS = 6;
+
+interface HistoryTurn {
+  role: "user" | "assistant";
+  text: string;
+}
 
 interface Classification {
   /** The matched Knowledge Oasis question id, or null if none matched. */
   matchedId: string | null;
   /** Whether the message is about AI-in-PE at all, matched or not. */
   inDomain: boolean;
+}
+
+/** Keeps only well-formed turns, most-recent `MAX_HISTORY_TURNS`. Never throws —
+ * a malformed history from the client just means less context, not a failed request. */
+function sanitizeHistory(raw: unknown): HistoryTurn[] {
+  if (!Array.isArray(raw)) return [];
+  const turns = raw.filter(
+    (t): t is HistoryTurn =>
+      !!t &&
+      typeof t === "object" &&
+      (t.role === "user" || t.role === "assistant") &&
+      typeof t.text === "string" &&
+      t.text.length > 0 &&
+      t.text.length <= MAX_QUESTION_LENGTH,
+  );
+  return turns.slice(-MAX_HISTORY_TURNS);
+}
+
+function formatHistoryForClassifier(history: HistoryTurn[]): string {
+  if (history.length === 0) return "";
+  const transcript = history
+    .map((t) => `${t.role === "user" ? "User" : "Assistant"}: ${t.text}`)
+    .join("\n");
+  return `Recent conversation:\n${transcript}\n\n`;
 }
 
 /**
@@ -44,7 +78,11 @@ interface Classification {
  * and an honest "none"/true both fall through to the normal answer path, so
  * an internal failure here never wrongly blocks a legitimate question.
  */
-async function classifyQuestion(client: OpenAI, question: string): Promise<Classification> {
+async function classifyQuestion(
+  client: OpenAI,
+  question: string,
+  history: HistoryTurn[],
+): Promise<Classification> {
   const all = getAllQuestions();
   const ids = all.map((q) => q.id);
   const list = all
@@ -55,7 +93,7 @@ async function classifyQuestion(client: OpenAI, question: string): Promise<Class
     const result = await client.responses.create({
       model: MODEL,
       instructions: MATCH_INSTRUCTIONS,
-      input: `User message: ${question}\n\nKnowledge Oasis questions:\n${list}`,
+      input: `${formatHistoryForClassifier(history)}New message: ${question}\n\nKnowledge Oasis questions:\n${list}`,
       text: {
         format: {
           type: "json_schema",
@@ -95,9 +133,11 @@ async function classifyQuestion(client: OpenAI, question: string): Promise<Class
 
 export async function POST(req: Request) {
   let question: unknown;
+  let history: HistoryTurn[];
   try {
     const body = await req.json();
     question = body?.question;
+    history = sanitizeHistory(body?.history);
   } catch {
     return new Response("Invalid JSON body", { status: 400 });
   }
@@ -117,7 +157,7 @@ export async function POST(req: Request) {
 
   const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-  const { matchedId, inDomain } = await classifyQuestion(client, question);
+  const { matchedId, inDomain } = await classifyQuestion(client, question, history);
   if (matchedId) {
     const match = getQuestionById(matchedId);
     if (match) {
@@ -148,7 +188,10 @@ export async function POST(req: Request) {
     stream = await client.responses.create({
       model: MODEL,
       instructions: INSTRUCTIONS,
-      input: question,
+      input: [
+        ...history.map((t) => ({ role: t.role, content: t.text })),
+        { role: "user" as const, content: question },
+      ],
       tools: [
         {
           type: "file_search",

@@ -32,6 +32,12 @@ const markdownComponents: Components = {
 // Returns a promise that resolves once the transition has actually finished,
 // so a caller that shows a loading state while it waits knows exactly when to
 // clear it — instead of guessing with an arbitrary timeout.
+// How many prior exchanges (user message + reply) ride along with each new
+// question, so a follow-up like "give me a shorter version" still carries
+// enough context to be understood — otherwise the server only ever sees the
+// latest message in total isolation.
+const HISTORY_EXCHANGES = 3;
+
 function navigate(router: ReturnType<typeof useRouter>, href: string): Promise<void> {
   const doc = document as Document & {
     startViewTransition?: (cb: () => void) => { finished: Promise<void> };
@@ -187,6 +193,8 @@ export function ConciergePanel({
     const question = draft.trim();
     if (!question || streaming || navigating) return;
 
+    const history = messages.slice(-HISTORY_EXCHANGES * 2).map((m) => ({ role: m.role, text: m.text }));
+
     setDraft("");
     setMessages((prev) => [...prev, { role: "user", text: question }, { role: "assistant", text: "" }]);
     setStreaming(true);
@@ -196,7 +204,7 @@ export function ConciergePanel({
       const res = await fetch("/api/concierge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, history }),
       });
 
       if (!res.ok || !res.body) {
