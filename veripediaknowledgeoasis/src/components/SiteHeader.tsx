@@ -19,7 +19,7 @@ export function SiteHeader() {
       <nav className="hidden md:flex gap-[22px] ml-[18px]">
         <span className="font-semibold text-[13.5px] text-oasis-acc cursor-pointer">Veripedia</span>
         <a
-          href="https://concitor.com"
+          href="https://concitor.mygen.life/"
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-[13.5px] text-oasis-ink2 hover:text-oasis-acc transition-colors"
