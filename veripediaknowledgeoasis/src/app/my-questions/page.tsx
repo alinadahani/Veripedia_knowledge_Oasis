@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { BrandMark, BrandName } from "@/components/Brand";
+import { SiteHeader } from "@/components/SiteHeader";
 import { CurationDot } from "@/components/CurationDot";
 import { removeEntry, useCurationQueue } from "@/lib/curation";
 
@@ -12,19 +11,16 @@ export default function MyQuestionsPage() {
 
   return (
     <div className="min-h-screen w-full bg-oasis-bg text-oasis-ink">
-      <header className="flex items-center gap-6 px-5 sm:px-10 py-[22px] border-b border-oasis-line2">
-        <Link href="/" className="flex items-center gap-2.5">
-          <BrandMark />
-          <BrandName />
-        </Link>
-        <div className="ml-auto font-medium text-[13.5px] text-oasis-ink2">
-          {entries.length} question{entries.length === 1 ? "" : "s"}
-        </div>
-      </header>
+      <SiteHeader />
       <main className="max-w-[820px] mx-auto px-5 sm:px-10 py-8 sm:py-12">
-        <h1 className="font-serif font-semibold text-[28px] sm:text-[33px] leading-[1.18] tracking-[-0.01em] text-oasis-ink mb-2">
-          Your questions
-        </h1>
+        <div className="flex items-start justify-between gap-4 mb-2">
+          <h1 className="font-serif font-semibold text-[28px] sm:text-[33px] leading-[1.18] tracking-[-0.01em] text-oasis-ink">
+            Your questions
+          </h1>
+          <div className="shrink-0 mt-2 font-medium text-[13.5px] text-oasis-ink2">
+            {entries.length} question{entries.length === 1 ? "" : "s"}
+          </div>
+        </div>
         <p className="text-[15px] text-oasis-ink2 mb-8 max-w-[560px]">
           Every question you&apos;ve asked the concierge outside the Knowledge
           Oasis, and whether the expert panel has verified it yet.
