@@ -4,9 +4,30 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
+import ReactMarkdown, { type Components } from "react-markdown";
 import { useConcierge, type ChatMessage } from "@/components/ConciergeContext";
 import { CurationDot } from "@/components/CurationDot";
 import { addToQueue } from "@/lib/curation";
+
+// The model's answers use ordinary markdown (bold, lists, links) — these map
+// each element to the bubble's existing look instead of react-markdown's
+// unstyled defaults, so **bold** renders as bold rather than literal asterisks.
+const markdownComponents: Components = {
+  p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+  ul: ({ children }) => <ul className="list-disc pl-5 mb-2 last:mb-0 space-y-0.5">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal pl-5 mb-2 last:mb-0 space-y-0.5">{children}</ol>,
+  li: ({ children }) => <li>{children}</li>,
+  strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+  em: ({ children }) => <em className="italic">{children}</em>,
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-oasis-acc underline underline-offset-2">
+      {children}
+    </a>
+  ),
+  code: ({ children }) => (
+    <code className="bg-oasis-surf px-1 py-0.5 rounded text-[13px] font-mono">{children}</code>
+  ),
+};
 
 // Returns a promise that resolves once the transition has actually finished,
 // so a caller that shows a loading state while it waits knows exactly when to
@@ -60,8 +81,8 @@ function AssistantBubble({
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
       className="flex flex-col items-start mb-2.5"
     >
-      <div className="max-w-[90%] bg-oasis-surf2 text-oasis-ink border border-oasis-line rounded-tl-[3px] rounded-tr-[13px] rounded-br-[13px] rounded-bl-[13px] px-3.5 py-2.5 font-serif text-[14.5px] leading-[1.55] shadow-[0_1px_2px_rgba(40,30,20,.04)] whitespace-pre-wrap">
-        {text}
+      <div className="max-w-[90%] bg-oasis-surf2 text-oasis-ink border border-oasis-line rounded-tl-[3px] rounded-tr-[13px] rounded-br-[13px] rounded-bl-[13px] px-3.5 py-2.5 font-serif text-[14.5px] leading-[1.55] shadow-[0_1px_2px_rgba(40,30,20,.04)]">
+        <ReactMarkdown components={markdownComponents}>{text}</ReactMarkdown>
       </div>
       {matchedId && onOpenMatch && (
         <motion.button
