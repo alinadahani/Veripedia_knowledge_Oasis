@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { BrandMark, BrandName } from "@/components/Brand";
 import { CurationDot } from "@/components/CurationDot";
-import { useCurationQueue } from "@/lib/curation";
+import { removeEntry, useCurationQueue } from "@/lib/curation";
 
 export default function MyQuestionsPage() {
   const entries = useCurationQueue();
@@ -53,15 +53,25 @@ export default function MyQuestionsPage() {
                         <CurationDot status={entry.status} />
                       </div>
                     </div>
-                    {entry.status === "curated" && (
+                    <div className="flex shrink-0 items-center gap-2">
+                      {entry.status === "curated" && (
+                        <button
+                          type="button"
+                          onClick={() => setOpenId(open ? null : entry.id)}
+                          className="px-3.5 py-1.5 rounded-[8px] border border-oasis-line text-oasis-ink2 font-medium text-[12.5px] cursor-pointer"
+                        >
+                          {open ? "Hide report" : "View report"}
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => setOpenId(open ? null : entry.id)}
-                        className="shrink-0 px-3.5 py-1.5 rounded-[8px] border border-oasis-line text-oasis-ink2 font-medium text-[12.5px] cursor-pointer"
+                        onClick={() => removeEntry(entry.id)}
+                        title="Remove this question"
+                        className="px-3.5 py-1.5 rounded-[8px] border border-oasis-line text-oasis-ink3 font-medium text-[12.5px] cursor-pointer hover:text-red-600 hover:border-red-200"
                       >
-                        {open ? "Hide report" : "View report"}
+                        Remove
                       </button>
-                    )}
+                    </div>
                   </div>
                   {open && entry.report && (
                     <pre className="mt-3 whitespace-pre-wrap font-sans text-[13px] leading-[1.55] text-oasis-ink2 bg-oasis-surf2 border border-oasis-line2 rounded-[8px] px-4 py-3">

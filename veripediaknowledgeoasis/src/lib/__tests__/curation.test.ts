@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { addToQueue, curateEntry, loadQueue, subscribeToQueueChanges } from "@/lib/curation";
+import {
+  addToQueue,
+  curateEntry,
+  loadQueue,
+  removeEntry,
+  subscribeToQueueChanges,
+} from "@/lib/curation";
 
 // vitest's default environment is node, so there's no real localStorage/window —
 // curation.ts falls back to no-ops without one. Stub just enough of both to
@@ -59,6 +65,25 @@ describe("curateEntry", () => {
 
   it("returns null for an id that doesn't exist", () => {
     expect(curateEntry("not-a-real-id")).toBeNull();
+  });
+});
+
+describe("removeEntry", () => {
+  it("removes the matching entry and leaves the rest", () => {
+    addToQueue("keep this one", "answer 1");
+    const toRemove = addToQueue("remove this one", "answer 2");
+
+    removeEntry(toRemove.id);
+
+    const queue = loadQueue();
+    expect(queue).toHaveLength(1);
+    expect(queue[0].question).toBe("keep this one");
+  });
+
+  it("is a no-op for an id that doesn't exist", () => {
+    addToQueue("q", "a");
+    removeEntry("not-a-real-id");
+    expect(loadQueue()).toHaveLength(1);
   });
 });
 

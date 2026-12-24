@@ -108,6 +108,12 @@ export function curateEntry(id: string): CurationEntry | null {
   return updated;
 }
 
+/** Called from /my-questions. No-op if the entry no longer exists. */
+export function removeEntry(id: string): void {
+  const entries = loadQueue();
+  saveQueue(entries.filter((e) => e.id !== id));
+}
+
 function isCurationStorageEvent(e: StorageEvent): boolean {
   return e.key === null || e.key === STORAGE_KEY;
 }
