@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { useConcierge, type ChatMessage } from "@/components/ConciergeContext";
@@ -74,8 +75,18 @@ function AssistantBubble({
         </motion.button>
       )}
       {curationStatus && (
-        <div className="mt-1 ml-1">
+        <div className="mt-1 ml-1 max-w-[90%]">
           <CurationDot status={curationStatus} />
+          {curationStatus === "uncurated" && (
+            <p className="mt-1 text-[12.5px] leading-[1.5] text-oasis-ink3">
+              That&apos;s outside the Knowledge Oasis, so our expert panel will review it and
+              write up a report — then it becomes a curated answer. Track it on{" "}
+              <Link href="/my-questions" className="underline">
+                My questions
+              </Link>
+              .
+            </p>
+          )}
         </div>
       )}
     </motion.div>

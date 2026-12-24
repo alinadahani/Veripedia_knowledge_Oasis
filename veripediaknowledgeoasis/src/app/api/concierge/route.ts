@@ -5,9 +5,11 @@ export const runtime = "nodejs";
 
 const INSTRUCTIONS = `You are the Concitor AI Concierge for mid-market PE General Partners.
 Be warm, direct, and conversational — like a sharp, approachable colleague, not a formal
-report. Answer ONLY using content retrieved via file search from the knowledge base.
-If nothing relevant is retrieved, say so plainly and kindly — do not guess. Always cite
-the source(s) your answer came from.`;
+report. Prefer the Knowledge Oasis: answer from content retrieved via file search whenever
+it's relevant. If file search finds nothing relevant, search the web instead and give a real,
+current answer from those results — don't refuse or guess blindly just because it's outside
+the Knowledge Oasis. Always cite the source(s) your answer came from, whichever tool it came
+from.`;
 
 const MATCH_INSTRUCTIONS = `You match a user's message against a fixed list of Knowledge Oasis
 FAQ questions, each shown with a one-line summary of what it actually covers. Return the id of
@@ -119,6 +121,7 @@ export async function POST(req: Request) {
           type: "file_search",
           vector_store_ids: [VECTOR_STORE_ID],
         },
+        { type: "web_search" },
       ],
       stream: true,
     });
